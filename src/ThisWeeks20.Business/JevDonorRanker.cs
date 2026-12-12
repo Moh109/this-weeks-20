@@ -25,8 +25,9 @@ public sealed class JevDonorRanker(IDonorRanker offline, HttpClient http, JevOpt
 
     public async Task<IReadOnlyList<Recommendation>> RankAsync(RankingRequest request, CancellationToken ct = default)
     {
-        // Ask the offline ranker for the widest eligible pool, then let Jev order it.
-        var pool = await offline.RankAsync(request with { Limit = 25 }, ct);
+        // The offline ranker decides WHO is on the list (deterministic, so the weekly list and its
+        // saved progress stay the same on every load). Jev only decides the ORDER within it.
+        var pool = await offline.RankAsync(request, ct);
         var reviews = pool.Where(r => r.Action == "review").ToList();
         var outreach = pool.Where(r => r.Action != "review").ToList();
         if (!options.Enabled || outreach.Count < 2) return Renumber(pool, request.Limit);

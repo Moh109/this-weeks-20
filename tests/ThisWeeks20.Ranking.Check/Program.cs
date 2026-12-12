@@ -53,6 +53,17 @@ var slow = await new JevDonorRanker(offline, new HttpClient(new Fake(_ => { Thre
 Check(slow.Select(r => r.ConstituentId).SequenceEqual(baseline.Select(r => r.ConstituentId)), "Jev timeout: offline order returned");
 var noKey = await new JevDonorRanker(offline, new HttpClient(fake), opts with { ApiKey = null }).RankAsync(req);
 Check(noKey.Select(r => r.ConstituentId).SequenceEqual(baseline.Select(r => r.ConstituentId)), "no key: offline order returned");
+var flaky = new Fake(body =>
+{
+    var q = JsonNode.Parse(body)!["questions"]!.AsObject(); var answers = new JsonObject(); var rnd = Random.Shared;
+    foreach (var (k, _) in q) answers[k] = new JsonObject { ["type"] = "score", ["score"] = rnd.Next(5), ["confidence"] = 0.5 };
+    return new JsonObject { ["answers"] = answers }.ToJsonString();
+});
+var runs = new List<string>();
+for (var i = 0; i < 5; i++)
+    runs.Add(string.Join(",", (await new JevDonorRanker(offline, new HttpClient(flaky), opts).RankAsync(req with { Limit = 3 })).Select(r => r.ConstituentId).Order()));
+Check(runs.Distinct().Count() == 1 && runs[0] == string.Join(",", (await offline.RankAsync(req with { Limit = 3 })).Select(r => r.ConstituentId).Order()),
+    "list membership is the same on every load, even when Jev scores change");
 var limited = await new JevDonorRanker(offline, new HttpClient(fake), opts).RankAsync(req with { Limit = 2 });
 Check(limited.Count == 2, "limit respected");
 
