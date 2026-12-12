@@ -15,7 +15,7 @@ Open [ThisWeeks20.sln](ThisWeeks20.sln) with the .NET 8 SDK and ASP.NET workload
     dotnet build ThisWeeks20.sln
     dotnet run --project src/ThisWeeks20.Api
 
-Open [the local app](http://localhost:5186/). The build copies the original [app/index.html](app/index.html) unchanged. Edit that file and rebuild. The page still uses its original browser ranking and draft logic. No database or keys are required.
+Open [the local app](http://localhost:5186/). The build copies the original [app/index.html](app/index.html) unchanged. Edit that file and rebuild. The page ranks in the browser. Generate draft calls the hosted API when available. No database or keys are required.
 
 - **Api** serves the page, GET /api/health and POST /api/rank.
 - **Abstractions** defines [the ranking contract](src/ThisWeeks20.Abstractions/Ranking.cs).
@@ -31,7 +31,7 @@ Every Monday, the part-time Donor Relations Coordinator gets the 20 donors worth
 
 ## Who it's for
 
-**Alex, the part-time Donor Relations Coordinator** (persona in [`docs/PERSONA.md`](docs/PERSONA.md)). Alex works Tuesday to Thursday. They come back after four days away to lists that arrive in pieces from scheduled emails and hand-pulled Raiser's Edge queries, during the busiest giving season of the year. With this tool, Alex opens one screen that says what changed, who to contact each day and why, and drafts the first message.
+**Alicia, the part-time Donor Relations Coordinator** (persona in [`docs/PERSONA.md`](docs/PERSONA.md)). Alicia works Tuesday to Thursday. They come back after four days away to lists that arrive in pieces from scheduled emails and hand-pulled Raiser's Edge queries, during the busiest giving season of the year. With this tool, Alicia opens one screen that says what changed, who to contact each day and why, and drafts the first message.
 
 Secondary user: the **Director of Development**, who gets a progress view.
 
@@ -40,21 +40,20 @@ Secondary user: the **Director of Development**, who gets a progress view.
 It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), removes names and ZIPs as soon as they load, and ranks this week's 20 contacts. In order:
 
 1. failed monthly cards
-2. unthanked gifts
-3. lapsed donors (gave last year, not yet this year)
-4. new donors
-5. people who volunteer and give
+2. lapsed donors (gave last year, not yet this year)
+3. new donors
+4. people who volunteer and give
 
-For each donor, Alex sees the latest gifts and the last contacts side by side, chooses to email or call, logs the outcome in one click, and exports a log to key into Raiser's Edge.
+For each donor, Alicia sees the latest gifts and the last contacts side by side, chooses to email or call, logs the outcome in one click, and exports a log to key into Raiser's Edge.
 
 ## How to try it
 
 1. Download this repo and open `app/index.html` in Chrome, Edge or Safari. It works offline and nothing is uploaded.
 2. Click **Start Tuesday**. Email or call each donor and pick an outcome.
-3. Try **What Claude sees**, **Raiser's Edge log**, **Thursday handoff** and the **Director** tab.
+3. Try **What goes into a draft?**, **Raiser's Edge log**, **Thursday handoff** and the **Director** tab.
 4. To rebuild from other exports: **Load new exports**, then pick the donors, gifts and contact-log CSVs.
 
-Command-line version of the same ranking:
+Earlier command-line prototype with different ranking rules:
 
 ```
 python donors/weekly_list.py sample-data
@@ -66,22 +65,22 @@ It writes `donors/output/weekly_list.csv`.
 
 **Works today:**
 
-- Ranking the 20 donors from the exports, in the browser and in Python (same rules, same result)
+- Ranking the 20 donors from the exports, in the browser without a thank-you queue
 - Names and ZIPs removed on load; the output is checked so no name column can leak
 - Tuesday briefing, a work list split by day, one-click outcomes, a Thursday handoff, and a Raiser's Edge contact-log CSV export
-- Director tab with live counts from Alex's clicks
+- Director tab with live counts from Alicia's clicks
 
 **Faked or stubbed for the demo:**
 
-- Email drafts are written templates in Alex's voice. In the real build Claude writes them from IDs and numbers only (see "Copy prompt for Claude").
+- The local fallback and default API use templates. The draft badge identifies the source. Alicia sends separately and confirms the email manually.
 - "Past weeks" on the Director chart are invented.
-- Progress lives in the browser and resets on reload.
+- The hosted demo saves only the latest status and optional outcome per card in server memory. Refresh in the same browser to resume the same weekly list. Different instances or restarts can lose progress. Offline progress and draft edits last until reload. A browser-local list ID is for demo separation only, not authentication.
 
 **Data:** the event's invented sample files, with `display_name` and `zip` removed, in `sample-data/`.
 
 ## How it works
 
-Plain code does the choosing, so the same exports always give the same list. Claude only does the writing, and it only ever sees a donor ID, the reason and gift amounts and dates. The **What Claude sees** panel shows the exact data for each donor.
+The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{listId}/recommendations/{constituentId}. See [the persistence brief](plans/agents/mohamed.md). Copying an email never marks it sent. The contact CSV reflects the latest call or confirmed email per card. Review and defer do not count as outreach. The draft request contains approved reason, tone and numeric signals only.
 
 ## What the food bank would need to use this
 
@@ -92,9 +91,9 @@ Plain code does the choosing, so the same exports always give the same list. Cla
 
 ## What we'd build next
 
-1. **Show names on screen, never to Claude.** The food bank told us it's fine for the app to show PII locally as long as it doesn't go over the wire to Claude. Plan: keep the full export in a local SQLite file, swap each name for a token (like `[[DONOR_7]]`) before anything goes to Claude, and swap the real name back into the draft on Alex's machine. Alex gets personal drafts, and Claude never sees a name.
+1. **Show names on screen, never to Claude.** The food bank told us it's fine for the app to show PII locally as long as it doesn't go over the wire to Claude. Plan: keep the full export in a local SQLite file, swap each name for a token (like `[[DONOR_7]]`) before anything goes to Claude, and swap the real name back into the draft on Alicia's machine. Alicia gets personal drafts, and Claude never sees a name.
 2. **A top-donors view for the CEO** (IDs plus totals, with names shown only locally).
-3. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alex's own past emails.
+3. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alicia's own past emails.
 
 ## Team
 

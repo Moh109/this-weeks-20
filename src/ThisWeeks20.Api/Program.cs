@@ -10,8 +10,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
 
 builder.Services.AddDrafting();
+builder.Services.AddOutreach();
 var app = builder.Build();
 app.MapDrafting();
+app.MapOutreach();
 var home = Path.Combine(AppContext.BaseDirectory, "app", "index.html");
 if (!File.Exists(home))
     throw new FileNotFoundException("Rebuild the API to copy app/index.html.", home);
@@ -20,6 +22,8 @@ app.MapGet("/", () => Results.File(home, "text/html; charset=utf-8"));
 app.MapGet("/index.html", () => Results.File(home, "text/html; charset=utf-8"));
 app.MapGet("/outreach-api.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "outreach-api.js"), "text/javascript; charset=utf-8"));
+app.MapGet("/card-draft.js", () => Results.File(
+    Path.Combine(AppContext.BaseDirectory, "app", "card-draft.js"), "text/javascript; charset=utf-8"));
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapPost("/api/rank", async (RankingRequest request, IDonorRanker ranker, CancellationToken ct) =>
 {
