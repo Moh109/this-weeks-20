@@ -109,6 +109,7 @@
   <button class="btn sm" onclick="exportRE()">Raiser's Edge log</button>
   <button class="btn sm" onclick="showHandoff()">Thursday handoff</button>
 </nav>
+<div id="ranking" class="meta" style="text-align:center" role="status"></div>
 <div id="sync" role="status" class="meta" style="text-align:center;padding:5px"></div>
 
 <section id="v-brief" class="brief"></section>
@@ -4746,12 +4747,12 @@ const fmtDate = d => d ? D(d).toLocaleDateString("en-US",{month:"short",day:"num
 const short = d => D(d).toLocaleDateString("en-US",{month:"short",day:"numeric"});
 
 let RUN, WEEK=[], SINCE={}, STATE={};
-function rank(cons, gifts, contacts){
+function rank(cons, gifts, contacts, rows=null){
   cons = stripNames(cons);
   const latest = gifts.reduce((m,g)=>g.gift_date>m?g.gift_date:m,"");
   RUN = new Date(D(latest).getTime()+4*864e5);
-  const run = RUN, recentCut = new Date(run-30*864e5);
-  const recent = new Set(contacts.filter(c=>D(c.date)>=recentCut).map(c=>c.constituent_id));
+  const run = RUN, recentCut = new Date(D(latest)-30*864e5);
+  const recent = new Set(contacts.filter(c=>D(c.date)>recentCut).map(c=>c.constituent_id));
   const byG = {}, byC = {};
   gifts.forEach(g=>(byG[g.constituent_id]??=[]).push(g)); contacts.forEach(c=>(byC[c.constituent_id]??=[]).push(c));
   const fy26 = id => (byG[id]||[]).filter(g=>g.gift_date>="2025-07-01"&&g.gift_date<"2026-07-01");
@@ -4770,7 +4771,23 @@ function rank(cons, gifts, contacts){
   add(lap,"Lapsed","Call",20-out.length-nNew-nVol, c=>`Gave ${money(c.fy)} last year, usually by ${short(c.last)}, nothing yet this year`);
   add(nd,"New donor","Welcome email or call",3, c=>`First gift ${money(c.last_gift_amount)} on ${short(c.first_gift_date)}, no welcome yet`);
   add(vg,"Volunteer + donor","Invite to a tour",2, c=>`${(+c.volunteer_hours_last_12_mo).toFixed(0)} volunteer hours and gave this year`);
-  out.forEach((r,i)=>{ r.day=["Tue","Wed","Thu"][Math.floor(i*3/out.length)];
+  if(rows!==null){
+    const buckets=new Map([["card_failed","Card failed"],["verify_payment","Card failed"],
+      ["lapsed","Lapsed"],["new_donor","New donor"],["volunteer_donor","Volunteer + donor"]]);
+    const eligible=new Map(cons.filter(ok).map(c=>[c.constituent_id,c]));
+    if(!Array.isArray(rows)||rows.length>20) throw Error("Invalid ranking");
+    out.length=0;
+    for(const rec of rows.slice().sort((a,b)=>a.rank-b.rank)){
+      const id=rec.constituentId, c=eligible.get(id), bucket=buckets.get(rec.reasonCode);
+      if(!c || !bucket || rec.rank!==out.length+1 || typeof rec.reason!=="string" ||
+         !["email","call","review"].includes(rec.action)) throw Error("Invalid recommendation");
+      eligible.delete(id);
+      out.push({id,c,bucket,reason:rec.reason,owner:c.assigned_to||"Donor Relations",
+        action:rec.reasonCode==="verify_payment"?"review":rec.action});
+    }
+  }
+  out.forEach((r,i)=>{ r.fy26Total=fy26(r.id).reduce((sum,g)=>sum+Number(g.amount),0);
+    r.day=["Tue","Wed","Thu"][Math.floor(i*3/out.length)];
     r.gifts=(byG[r.id]||[]).sort((a,b)=>a.gift_date<b.gift_date?1:-1).slice(0,4).map(g=>({date:g.gift_date,amount:+g.amount,method:g.payment_method,appeal:g.appeal_code}));
     r.contacts=(byC[r.id]||[]).sort((a,b)=>a.date<b.date?1:-1).slice(0,3).map(c=>({date:c.date,type:c.contact_type,by:c.staff_role,outcome:c.outcome}));
     if(r.bucket==="Card failed" && (byG[r.id]||[]).some(g=>g.gift_type==="Recurring" && +g.amount>0 && D(latest)-D(g.gift_date)<7*864e5)){
@@ -4804,6 +4821,7 @@ function draft(r, b, tone){
    "Volunteer + donor":["A tour, just for you",`Hi [Name from Raiser's Edge],\n\nThank you for giving your time and your money this year. Join us for a warehouse tour in January?`]};
   const t=(tone==="short"?S:W)[b]; return {subject:t[0], body:t[1]+sig};
 }
+function escaped(text){ const el=document.createElement("span"); el.textContent=text; return el.innerHTML; }
 function callNotes(r,b){
   const lc=r.contacts[0];
   return ["Open with thanks. Reason for the call: "+r.reason+".",
@@ -4838,18 +4856,18 @@ function brief(){
     <div class="days">${["Tue","Wed","Thu"].map(d=>{ const rs=WEEK.filter(r=>r.day===d), dn=rs.filter(r=>STATE[r.id].status!=="To do").length;
       const mix={}; rs.forEach(r=>mix[STATE[r.id].bucket]=(mix[STATE[r.id].bucket]||0)+1);
       return `<div class="day"><h3>${dayName[d]} · ${rs.length} donors</h3><div class="mix">${Object.entries(mix).map(([b,n])=>`${pill(b)}<span class="meta">×${n}</span>`).join(" ")}</div>
-        <div class="bar8"><i style="width:${dn/rs.length*100}%"></i></div><span class="meta">${dn} of ${rs.length} done</span>
-        <button class="btn ${d==="Tue"?"red":""}" onclick="startDay('${d}')">${dn===rs.length?"Review":"Start "+dayName[d]} →</button></div>`; }).join("")}</div>
-    <div class="load"><span style="font-size:28px">📥</span><p><b>Using this week's Raiser's Edge exports.</b> To refresh, drop in the donors, gifts and contact-log CSVs. Names and ZIPs are removed the moment they load, and the list is rebuilt in your browser. The status service receives a list key, donor ID, status and outcome. Drafts use anonymous signals.</p>
+        <div class="bar8"><i style="width:${dn/(rs.length||1)*100}%"></i></div><span class="meta">${dn} of ${rs.length} done</span>
+        <button class="btn ${d==="Tue"?"red":""}" ${rs.length?"":"disabled"} onclick="startDay('${d}')">${dn===rs.length?"Review":"Start "+dayName[d]} →</button></div>`; }).join("")}</div>
+    <div class="load"><span style="font-size:28px">📥</span><p><b>Using this week's Raiser's Edge exports.</b> To refresh, drop in the donors, gifts and contact-log CSVs. Optionally include appeals. Use synthetic data only. Hosted ranking receives donor IDs, profile signals and histories without donor names or ZIPs. The status service receives a list key, donor ID, status and outcome. Drafts use anonymous signals.</p>
       <button class="btn" onclick="$('files').click()">Load new exports</button><button class="btn sm" onclick="useSample()">Reset to sample</button></div>`;
 }
-function startDay(d){ cur = WEEK.findIndex(r=>r.day===d && STATE[r.id].status==="To do"); if(cur<0) cur=WEEK.findIndex(r=>r.day===d); mode="email"; view("work"); }
+function startDay(d){ cur = WEEK.findIndex(r=>r.day===d && STATE[r.id].status==="To do"); if(cur<0) cur=WEEK.findIndex(r=>r.day===d); mode=preferredMode(); view("work"); }
 
 function list(){
   let h = `<div class="prog"><b>${touched()} of ${WEEK.length}</b> done this week<div class="bar8" style="margin-top:6px"><i style="width:${touched()/WEEK.length*100}%"></i></div></div>`;
   ["Tue","Wed","Thu"].forEach(d=>{ h+=`<div class="dayh">${{Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday"}[d]}</div>`;
     WEEK.forEach((r,i)=>{ if(r.day!==d) return; const s=STATE[r.id];
-      h+=`<div class="item ${i===cur?'on':''}" onclick="cur=${i};mode='email';work()"><span class="dot" style="background:${BUCKETS[s.bucket][0]}"></span>
+      h+=`<div class="item ${i===cur?'on':''}" onclick="cur=${i};mode=preferredMode();work()"><span class="dot" style="background:${BUCKETS[s.bucket][0]}"></span>
         <div><span class="mono ${s.status==='To do'?'':'done'}">${r.id}</span><small>${s.bucket} · ${s.status}</small></div>${s.status!=="To do"?'<span class="ck">✓</span>':''}</div>`; }); });
   $("list").innerHTML = h; const on=$("list").querySelector(".on"); on&&on.scrollIntoView({block:"nearest"});
 }
@@ -4866,7 +4884,7 @@ function work(){
   $("main").innerHTML = `
    <div class="card">
     <div class="top"><h2 class="mono">${r.id}</h2>${pill(b)}<span class="meta">${r.day} · ${cur+1} of ${WEEK.length} · owner ${r.owner}</span></div>
-    <div class="why">${r.reason}</div>
+    <div class="why">${escaped(r.reason)}</div>
     <div class="meta">${r.type} · ${money(r.lifetime)} given since 2024 · email on file: ${r.has_email} · phone: ${r.has_phone} · look up ${r.id} in Raiser's Edge for the name</div>
     <div class="cols">
       <div class="tl"><h4>Latest gifts</h4>${tl(r.gifts,g=>`<div class="ev" style="border-color:#1e8449"><b>${money(g.amount)} · ${fmtDate(g.date)}</b>${g.method} · ${g.appeal}</div>`)}</div>
@@ -4890,7 +4908,7 @@ function work(){
         ${r.has_phone==="yes"?'<button class="btn" onclick="mode=\'call\';work()">Call instead</button>':''}
       </div>
       <div class="meta">Send in your mail app first. Mark emailed only after sending.</div>
-    `: `<ol class="script">${callNotes(r,b).map(x=>`<li>${x}</li>`).join("")}</ol>
+    `: `<ol class="script">${callNotes(r,b).map(x=>`<li>${escaped(x)}</li>`).join("")}</ol>
       <div class="outs"><b>How did it go?</b>${OUTCOMES[b].map(o=>`<button class="chip" onclick="act('Called','${o}')">${o}</button>`).join("")}</div>`}
     <div class="acts"><button class="btn" onclick="act('Deferred','Next week')">Not this week<kbd>S</kbd></button>
       ${s.status !== "To do" ? '<button class="btn" onclick="act(\'To do\')">Reopen</button>' : ''}
@@ -4911,7 +4929,8 @@ function work(){
     };
   }
 }
-function move(n){ cur=Math.max(0,Math.min(WEEK.length-1,cur+n)); mode="email"; work(); }
+function preferredMode(){ return WEEK[cur]?.action==="call"?"call":"email"; }
+function move(n){ cur=Math.max(0,Math.min(WEEK.length-1,cur+n)); mode=preferredMode(); work(); }
 let listRoot="", saving=false, restoring=false;
 const syncLabel="Weekly list connected · Draft edits stay in this tab";
 const localOnly="Offline · Changes last until reload";
@@ -4996,7 +5015,7 @@ async function act(status,outcome=null){
       if(WEEK[cur]===row && status!=="To do"){
         const next=WEEK.findIndex((r,i)=>i>cur && STATE[r.id].status==="To do");
         if(next>=0) cur=next;
-        mode="email";
+        mode=preferredMode();
       }
       work();
     }else if(!$("v-dir").hidden) dir();
@@ -5089,7 +5108,7 @@ function bars(data,fmt){ const max=Math.max(...data.map(d=>d[1]),1), H=34, W=440
     return `<text x="0" y="${i*H+21}" font-size="13" fill="#444">${d[0]}</text><rect x="135" y="${i*H+6}" width="${Math.max(bw,2)}" height="22" rx="5" fill="${d[2]||'#1c2430'}"/><text x="${141+bw}" y="${i*H+21}" font-size="13" font-weight="700">${fmt?fmt(d[1]):d[1]}</text>`; }).join("")+`</svg>`; }
 function dir(){
   const ks=Object.keys(BUCKETS);
-  const stake=r=>r.bucket==="Card failed"?r.monthly*12:r.bucket==="Lapsed"?+(r.reason.match(/\$([\d,]+)/)[1].replace(/,/g,"")):(r.gifts[0]||{amount:0}).amount;
+  const stake=r=>r.bucket==="Card failed"?r.monthly*12:r.bucket==="Lapsed"?r.fy26Total:(r.gifts[0]||{amount:0}).amount;
   const st=["To do","Emailed","Called","Deferred"].map(s=>[s,WEEK.filter(r=>STATE[r.id].status===s).length,{"To do":"#c9c4bd",Emailed:"#1f618d",Called:"#6c3483",Deferred:"#999"}[s]]);
   $("v-dir").innerHTML=`<h2 style="margin:0">Weekly progress · Director of Development</h2>
     <div class="note">"This week" updates live from Alicia's clicks. Past-week figures are invented to show the idea.</div>
@@ -5107,14 +5126,36 @@ function dir(){
     </div>`; }
 
 /* Load */
-function build(c,g,l){ WEEK=rank(c,g,l); cur=0; view("brief"); restoreProgress(); }
+let loading=false;
+async function build(c,g,l,a=[]){
+  if(loading || saving) return;
+  loading=true;
+  $("ranking").textContent="Ranking donors...";
+  const sections=document.querySelectorAll("section, [id^='tb-']");
+  sections.forEach(el=>el.inert=true);
+  try {
+    if(location.protocol==="file:") throw Error("Offline");
+    const api=await import("/outreach-api.js");
+    const rows=await api.rank(api.rankingRequest(c,g,l,a),AbortSignal.timeout(8000));
+    if(rows===null) throw Error("Missing recommendations");
+    WEEK=rank(c,g,l,rows);
+    $("ranking").textContent="API ranking";
+  } catch {
+    WEEK=rank(c,g,l);
+    $("ranking").textContent="Local ranking - API unavailable or invalid response";
+  } finally {
+    loading=false;
+    sections.forEach(el=>el.inert=false);
+  }
+  cur=0; mode=preferredMode(); view("brief"); await restoreProgress();
+}
 function useSample(){ build(parseCSV($("sample-constituents").textContent.trim()+"\n"), parseCSV($("sample-gifts").textContent.trim()+"\n"), parseCSV($("sample-contacts").textContent.trim()+"\n")); toast("Loaded the sample exports"); }
 $("files").onchange = async e => { const fs=[...e.target.files], txt={};
-  for(const f of fs){ const t=await f.text(), h=t.slice(0,300); if(h.includes("gift_id")) txt.g=t; else if(h.includes("contact_type")) txt.l=t; else if(h.includes("monthly_status")) txt.c=t; }
+  for(const f of fs){ const t=await f.text(), h=t.slice(0,300); if(h.includes("appeal_name")) txt.a=t; else if(h.includes("gift_id")) txt.g=t; else if(h.includes("contact_type")) txt.l=t; else if(h.includes("monthly_status")) txt.c=t; }
   if(!txt.c||!txt.g||!txt.l){ toast("Pick all three: donors, gifts and contact log"); return; }
-  build(parseCSV(txt.c),parseCSV(txt.g),parseCSV(txt.l)); toast(`Rebuilt from your exports: ${WEEK.length} donors this week`); e.target.value=""; };
+  await build(parseCSV(txt.c),parseCSV(txt.g),parseCSV(txt.l),txt.a?parseCSV(txt.a):[]); toast(`Rebuilt from your exports: ${WEEK.length} donors this week`); e.target.value=""; };
 document.addEventListener("keydown",e=>{ if($("v-work").hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if(!WEEK.length || dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if(loading || !WEEK.length || dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const k=e.key.toLowerCase(); if(k==="j"||e.key==="ArrowDown") move(1); if(k==="k"||e.key==="ArrowUp") move(-1);
   if(k==="e"&&mode==="email") copyDraft(); if(k==="c"){mode="call";work()} if(k==="s") act("Deferred","Next week"); });
 const dlg=$("dlg");
