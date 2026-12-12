@@ -28,7 +28,7 @@ app.MapGet("/outreach-api.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "outreach-api.js"), "text/javascript; charset=utf-8"));
 app.MapGet("/card-draft.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "card-draft.js"), "text/javascript; charset=utf-8"));
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok", ranking = jevEnabled ? "jev" : "offline" }));
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", ranking = jevEnabled ? "jev" : "offline", jev = JevDonorRanker.LastResult }));
 app.MapPost("/api/rank", async (RankingRequest request, IDonorRanker ranker, CancellationToken ct) =>
 {
     if (request.AsOf == default || request.Limit is < 1 or > 25 || request.Donors is null)

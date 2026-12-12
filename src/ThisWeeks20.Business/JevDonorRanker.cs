@@ -18,6 +18,9 @@ public sealed record JevOptions(string? ApiKey, string BaseUrl, string Model, Ti
 /// </summary>
 public sealed class JevDonorRanker(IDonorRanker offline, HttpClient http, JevOptions options) : IDonorRanker
 {
+    /// <summary>Last Jev outcome for /api/health: "ok", "not called yet", or an error class. Never holds secrets.</summary>
+    public static string LastResult { get; private set; } = "not called yet";
+
     private static readonly string[] Levels = ["Low", "Below average", "Average", "High", "Very high"];
 
     public async Task<IReadOnlyList<Recommendation>> RankAsync(RankingRequest request, CancellationToken ct = default)
@@ -34,7 +37,8 @@ public sealed class JevDonorRanker(IDonorRanker offline, HttpClient http, JevOpt
             timeout.CancelAfter(options.Timeout);
             var donors = request.Donors.ToDictionary(d => d.ConstituentId, StringComparer.OrdinalIgnoreCase);
             var scores = await ScoreAsync(request.AsOf, outreach, donors, timeout.Token);
-            if (scores.Count != outreach.Count) return Renumber(pool, request.Limit);
+            if (scores.Count != outreach.Count) { LastResult = "incomplete answers"; return Renumber(pool, request.Limit); }
+            LastResult = "ok";
 
             var ordered = outreach
                 .Select((r, i) => (r, i, s: scores[r.ConstituentId]))
@@ -49,6 +53,7 @@ public sealed class JevDonorRanker(IDonorRanker offline, HttpClient http, JevOpt
                                      or InvalidOperationException or KeyNotFoundException or FormatException)
         {
             if (ct.IsCancellationRequested) throw;
+            LastResult = e is TaskCanceledException ? "timeout" : e.GetType().Name + ": " + e.Message;
             return Renumber(pool, request.Limit);   // exact offline order, no Jev evidence
         }
     }
