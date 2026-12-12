@@ -74,13 +74,13 @@ It writes `donors/output/weekly_list.csv`.
 
 - The local fallback and default API use templates. The draft badge identifies the source. Alicia sends separately and confirms the email manually.
 - "Past weeks" on the Director chart are invented.
-- The hosted demo saves only the latest status and optional outcome per card in server memory. Refresh in the same browser to resume the same weekly list. Different instances or restarts can lose progress. Offline progress and draft edits last until reload. A browser-local list ID is for demo separation only, not authentication.
+- The hosted demo registers the weekly list via POST /api/lists and restores the latest status for each card. The same export date and ranked IDs share a list across browsers. [Supabase](db/README.md) keeps progress across restarts when configured. In-memory fallback resets on restart. Use synthetic data only. Offline progress and draft edits last until reload.
 
 **Data:** the event's invented sample files, with `display_name` and `zip` removed, in `sample-data/`.
 
 ## How it works
 
-The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{listId}/recommendations/{constituentId}. See [the persistence brief](plans/agents/mohamed.md). Copying an email never marks it sent. The contact CSV reflects the latest call or confirmed email per card. Review and defer do not count as outreach. The draft request contains approved reason, tone and numeric signals only.
+The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{listId}/recommendations/{constituentId}. See [the persistence brief](plans/agents/mohamed.md). A compatible extension adds Outlook and Gmail buttons. They pass the reviewed subject and body only, leaving the recipient blank. Opening or copying an email never marks it sent. The contact CSV reflects the latest call or confirmed email per card. Review and defer do not count as outreach. The draft request contains approved reason, tone and numeric signals only.
 
 ## What the food bank would need to use this
 

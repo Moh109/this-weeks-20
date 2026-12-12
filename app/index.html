@@ -4881,6 +4881,10 @@ function work(){
         <button class="btn sm" onclick="changeTone()">Make it ${s.tone==='warm'?'shorter':'warmer'}</button>
       </div>
       <input type="text" id="subj" aria-label="Subject" style="margin:6px 0 8px"><textarea id="body" aria-label="Email body"></textarea>
+      <div class="acts" id="composeProviders" hidden>
+        <button class="btn" onclick="openCompose('outlook')">Open Outlook ↗</button>
+        <button class="btn" onclick="openCompose('gmail')">Open Gmail ↗</button>
+      </div>
       <div class="acts"><button class="btn" onclick="copyDraft()">Copy draft<kbd>E</kbd></button>
         <button class="btn go" onclick="act('Emailed','Sent confirmed')">Mark emailed</button>
         ${r.has_phone==="yes"?'<button class="btn" onclick="mode=\'call\';work()">Call instead</button>':''}
@@ -4896,6 +4900,7 @@ function work(){
    </div>
    <div class="nav2"><button class="btn" onclick="move(-1)">← Previous<kbd>K</kbd></button><span class="meta">Shortcuts: E copy · C call · S skip · J/K next/previous</span><button class="btn" onclick="move(1)">Next donor<kbd>J</kbd></button></div>`;
   if(mode==="email"){
+    updateComposeButtons();
     const current=s.draft||d;
     $("subj").value=current.subject;
     $("body").value=current.body;
@@ -4908,7 +4913,7 @@ function work(){
 }
 function move(n){ cur=Math.max(0,Math.min(WEEK.length-1,cur+n)); mode="email"; work(); }
 let listRoot="", saving=false, restoring=false;
-const temporary="Temporary demo · Statuses reset when the server restarts";
+const syncLabel="Weekly list connected · Draft edits stay in this tab";
 const localOnly="Offline · Changes last until reload";
 function applyStatus(change){
   const state=STATE[change.constituentId];
@@ -4927,18 +4932,29 @@ async function restoreProgress(){
   listRoot="";
   $("sync").textContent=localOnly;
   restoring=false;
-  if(location.protocol==="file:" || !crypto.randomUUID) return;
+  if(location.protocol==="file:" || !crypto.subtle) return;
   restoring=true;
   $("sync").textContent="Checking saved progress…";
   try {
-    // Replace the browser's demo key with the saved import's weekly listId when available.
-    const signature=JSON.stringify([SINCE.to,WEEK.map(r=>[r.id,r.bucket]).sort()]);
+    if(!WEEK.length){ $("sync").textContent="No recommendations this week"; return; }
+    // The server freezes membership for an import. A changed ranking needs its own key.
+    const members=WEEK.map((r,i)=>({constituentId:r.id,rank:i+1}));
+    const signature=JSON.stringify([SINCE.to,members]);
     const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(signature));
     if(snapshot!==STATE) return;
-    const key="weekly-list:"+Array.from(new Uint8Array(hash)).join("-");
-    const id=localStorage.getItem(key)||crypto.randomUUID();
-    localStorage.setItem(key,id);
-    const root="/api/lists/"+id;
+    const importKey="weekly:"+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+    const monday=new Date(SINCE.to+"T00:00:00Z");
+    monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);
+    const weekStart=monday.toISOString().slice(0,10);
+    const saved=await fetch("/api/lists",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({importKey,weekStart,members}),signal:AbortSignal.timeout(12000)
+    });
+    if(!saved.ok) throw Error();
+    const {listId}=await saved.json();
+    if(snapshot!==STATE) return;
+    if(!/^[a-f0-9-]{36}$/i.test(listId)) throw Error();
+    const root="/api/lists/"+listId;
     const response=await fetch(root+"/statuses",{cache:"no-store",signal:AbortSignal.timeout(5000)});
     if(!response.ok) throw Error();
     const changes=await response.json();
@@ -4946,7 +4962,7 @@ async function restoreProgress(){
     if(!Array.isArray(changes)) throw Error();
     changes.forEach(applyStatus);
     listRoot=root;
-    $("sync").textContent=temporary;
+    $("sync").textContent=syncLabel;
     if(!$("v-work").hidden) work();
     else if(!$("v-dir").hidden) dir();
     else brief();
@@ -4974,7 +4990,7 @@ async function act(status,outcome=null){
     }
     if(snapshot!==STATE) return;
     applyStatus(change);
-    $("sync").textContent=listRoot?temporary:localOnly;
+    $("sync").textContent=listRoot?syncLabel:localOnly;
     toast(row.id+" · "+status);
     if(!$("v-work").hidden){
       if(WEEK[cur]===row && status!=="To do"){
@@ -4988,6 +5004,46 @@ async function act(status,outcome=null){
   } catch{
     if(snapshot===STATE) $("sync").textContent="Save unconfirmed · Retry or reload to check progress";
   } finally { saving=false; }
+}
+// Only the reviewed subject and body cross the extension bridge on a user click.
+function updateComposeButtons(){
+  const buttons=$("composeProviders");
+  if(!buttons) return;
+  const attrs=document.documentElement.dataset;
+  const supported=(attrs.tw20ComposeProviders||"").split(",");
+  buttons.hidden=location.protocol==="file:" || attrs.tw20ComposeExt!=="1" ||
+    attrs.tw20ComposeVersion!=="1" || !crypto.randomUUID;
+  for(const button of buttons.children)
+    button.hidden=!supported.includes(button===buttons.firstElementChild?"outlook":"gmail");
+}
+new MutationObserver(updateComposeButtons).observe(document.documentElement,{
+  attributes:true,attributeFilter:["data-tw20-compose-ext","data-tw20-compose-version","data-tw20-compose-providers"]
+});
+function openCompose(provider){
+  const row=WEEK[cur], buttons=$("composeProviders");
+  if(!buttons||buttons.hidden||row.action==="review"||row.has_email!=="yes"||row.do_not_solicit!=="no")return;
+  const subject=$("subj").value.trim(), body=$("body").value.trim();
+  if(!subject||!body||subject.length>255||body.length>4000)
+    return toast("Check subject and body length or copy the draft manually.");
+  const requestId=crypto.randomUUID();
+  for(const b of buttons.children) b.disabled=true;
+  function finish(message){
+    clearTimeout(timeout);
+    window.removeEventListener("message",onResult);
+    for(const b of buttons.children) b.disabled=false;
+    if(buttons.isConnected) toast(message);
+  }
+  function onResult(event){
+    const data=event.data;
+    if(event.origin!==location.origin || event.source!==window || data?.source!=="tw20-extension" ||
+       data.type!=="TW20_OPEN_COMPOSE_RESULT" || data.requestId!==requestId) return;
+    finish(data.ok && data.opened && data.sent===false ?
+      "Draft opened. Add the recipient and review before sending." :
+      "Unable to open draft. Use Copy draft.");
+  }
+  const timeout=setTimeout(()=>finish("No extension response. Check your tabs before retrying."),5000);
+  window.addEventListener("message",onResult);
+  window.postMessage({source:"tw20-app",type:"TW20_OPEN_COMPOSE",requestId,provider,subject,body},location.origin);
 }
 async function copyDraft(){
   try {
