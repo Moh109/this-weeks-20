@@ -19,22 +19,24 @@ Lightweight Chrome Manifest V3 extension that lets Alicia open a pre-filled **Ou
 
 ## Browser handoff contract (`v1`)
 
-The content script runs **only** on local demo origins by default:
+The content script runs **only** on the local demo and the team's exact deployment origin:
 
 - `http://localhost/*`
 - `http://127.0.0.1/*`
+- `https://this-weeks-20.vercel.app/*`
 
 It does **not** request wildcard `https://*.vercel.app/*` access.
 
-### Adding the team's exact Vercel origin
+### Adding another exact deployment origin
 
-Once the team's deployment URL is known (for example `https://this-weeks-20-team.vercel.app`), add that exact origin to `extension/manifest.json` under `content_scripts[0].matches`:
+If you host another deployment URL (for example a preview or custom domain), add that exact origin to `extension/manifest.json` under `content_scripts[0].matches`:
 
 ```json
 "matches": [
   "http://localhost/*",
   "http://127.0.0.1/*",
-  "https://this-weeks-20-team.vercel.app/*"
+  "https://this-weeks-20.vercel.app/*",
+  "https://your-exact-host.example.com/*"
 ]
 ```
 

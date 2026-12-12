@@ -146,7 +146,11 @@ test("manifest.json enforces Manifest V3 and minimal permissions", () => {
   assert.equal(manifest.content_scripts.length, 1);
 
   const matches = manifest.content_scripts[0].matches;
-  assert.deepEqual(matches, ["http://localhost/*", "http://127.0.0.1/*"]);
+  assert.deepEqual(matches, [
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://this-weeks-20.vercel.app/*"
+  ]);
   for (const m of matches) {
     assert.equal(m.includes("outlook"), false, "Must not inject into Outlook");
     assert.equal(m.includes("google.com"), false, "Must not inject into Gmail");
