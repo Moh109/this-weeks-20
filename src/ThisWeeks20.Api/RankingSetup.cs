@@ -12,8 +12,8 @@ internal static class RankingSetup
         services.AddScoped<SampleDonorRanker>();
         var options = new JevOptions(
             config["Jev:ApiKey"],
-            config["Jev:BaseUrl"] ?? "https://openrouter.ai/api/v1/systemone",
-            config["Jev:Model"] ?? "typesafe/jev-1.13",
+            config["Jev:BaseUrl"] ?? "https://api.typesafe.ai/v1/systemone",
+            config["Jev:Model"] ?? "jev-latest",
             TimeSpan.FromSeconds(double.TryParse(config["Jev:TimeoutSeconds"], out var s) ? s : 8));
         if (!options.Enabled)
         {
