@@ -4,36 +4,56 @@
 **Problem:** Donors to call
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
+## Visual Studio quick start
+
+[Team agent briefs and API smoke tests](plans/agents/README.md) · [Vercel handoff](plans/vercel.md)
+
+POST /api/drafts accepts [approved signals](docs/integration/draft.json) and returns an editable offline template. The hosted [browser client](app/outreach-api.js) posts donor profiles to /api/rank and registers the returned list before loading saved progress.
+
+Open [ThisWeeks20.sln](ThisWeeks20.sln) with the .NET 8 SDK and ASP.NET workload. Select **ThisWeeks20.Api** as the startup project and press F5. From a terminal, run the following at the repository root.
+
+    dotnet build ThisWeeks20.sln
+    dotnet run --project src/ThisWeeks20.Api
+
+Open [the local app](http://localhost:5186/). The build copies the original [app/index.html](app/index.html) unchanged. Edit that file and rebuild. The hosted page uses API ranking with a labeled local fallback. Generate draft calls the hosted API when available. No database or keys are required.
+
+- **Api** serves the page, GET /api/health and POST /api/rank.
+- **Abstractions** defines [the ranking contract](src/ThisWeeks20.Abstractions/Ranking.cs).
+- **Business** contains an offline example ranker for failed cards and lapsed giving. Replace its registration in Program.cs when the team ranker is ready.
+
+Use [the sample request](docs/integration/request.json) to exercise the endpoint independently of the page. [Integration notes](docs/integration/README.md) include a proposed Supabase schema. Use synthetic data only.
+
+For private settings, right-click the API project in Visual Studio and choose **Manage User Secrets**. Use server-side environment variables in hosted environments. Never place credentials in HTML, client JavaScript, launch profiles, tracked configuration or Git.
+
 ## In one line
 
 Every Monday, the part-time Donor Relations Coordinator gets the 20 donors worth contacting this week, each with the reason, the evidence and a ready email draft, while donor names never reach the AI.
 
 ## Who it's for
 
-**Alex, the part-time Donor Relations Coordinator** (persona in [`docs/PERSONA.md`](docs/PERSONA.md)). Alex works Tuesday to Thursday. They come back after four days away to lists that arrive in pieces from scheduled emails and hand-pulled Raiser's Edge queries, during the busiest giving season of the year. With this tool, Alex opens one screen that says what changed, who to contact each day and why, and drafts the first message.
+**Alicia, the part-time Donor Relations Coordinator** (persona in [`docs/PERSONA.md`](docs/PERSONA.md)). Alicia works Tuesday to Thursday. They come back after four days away to lists that arrive in pieces from scheduled emails and hand-pulled Raiser's Edge queries, during the busiest giving season of the year. With this tool, Alicia opens one screen that says what changed, who to contact each day and why, and drafts the first message.
 
 Secondary user: the **Director of Development**, who gets a progress view.
 
 ## What it does
 
-It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), keeps names and ZIPs on this computer (they are never sent to an AI), and ranks this week's 20 contacts. In order:
+It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), keeps names and ZIPs on this computer, and ranks up to 20 contacts. The sample API handles payment reviews, failed cards and lapsed donors. The offline fallback covers four groups in order:
 
 1. failed monthly cards
-2. unthanked gifts
-3. lapsed donors (gave last year, not yet this year)
-4. new donors
-5. people who volunteer and give
+2. lapsed donors (gave last year, not yet this year)
+3. new donors
+4. people who volunteer and give
 
-For each donor, Alex sees the latest gifts and the last contacts side by side, chooses to email or call, logs the outcome in one click, and exports a log to key into Raiser's Edge.
+For each donor, Alicia sees the latest gifts and the last contacts side by side, chooses to email or call, logs the outcome in one click, and exports a log to key into Raiser's Edge.
 
 ## How to try it
 
-1. Download this repo and open `app/index.html` in Chrome, Edge or Safari. It works offline and nothing is uploaded.
+1. Open [the hosted app](https://this-weeks-20.vercel.app/) with synthetic data only. Check for **API ranking** and **Weekly list connected**. For offline use, open `app/index.html` directly. Offline ranking uses different rules and progress lasts until reload.
 2. Click **Start Tuesday**. Email or call each donor and pick an outcome.
-3. Try **What Claude sees**, **Raiser's Edge log**, **Thursday handoff** and the **Director** tab.
-4. To rebuild from other exports: **Load new exports**, then pick the donors, gifts and contact-log CSVs.
+3. Use **Download weekly list** for every ranked ID, reason, evidence and current status. For completed outreach only, use **Raiser's Edge log**. Also try **Thursday handoff** and the **Director** tab.
+4. To rebuild from other exports: **Load new exports**, then pick the donors, gifts and contact-log CSVs. You can include the appeals CSV too.
 
-Command-line version of the same ranking:
+Earlier command-line prototype with different ranking rules:
 
 ```
 python donors/weekly_list.py sample-data
@@ -45,22 +65,25 @@ It writes `donors/output/weekly_list.csv`.
 
 **Works today:**
 
-- Ranking the 20 donors from the exports, in the browser and in Python (same rules, same result)
-- Names and ZIPs shown on screen only; Claude gets a `[[NAME:id]]` token, and Jev gets only listed fields with known values
+- Ranking the sample exports through the API or offline in the browser
+- Names and ZIPs shown on screen only; ranking, drafting and Jev requests leave them out
+- Optional Jev ordering and channel suggestions from saved results (Briefing tab switches to the team ranking)
 - Tuesday briefing, a work list split by day, one-click outcomes, a Thursday handoff, and a Raiser's Edge contact-log CSV export
-- Director tab with live counts from Alex's clicks
+- Director tab with live counts from Alicia's clicks
 
 **Faked or stubbed for the demo:**
 
-- Email drafts are written templates in Alex's voice. In the real build Claude writes them from IDs and numbers only (see "Copy prompt for Claude").
+- The local fallback and default API use templates. The draft badge identifies the source. Alicia sends separately and confirms the email manually.
 - "Past weeks" on the Director chart are invented.
-- Progress lives in the browser and resets on reload.
+- The hosted demo registers the weekly list via POST /api/lists and restores the latest status for each card. The same export date and ranked IDs share a list across browsers. [Supabase](db/README.md) keeps progress across restarts when configured. In-memory fallback resets on restart. Use synthetic data only. Offline progress and draft edits last until reload.
 
 **Data:** the event's invented sample files, with `display_name` and `zip` removed, in `sample-data/`.
 
 ## How it works
 
-By default, saved results from the Jev model pick and order the 20 donors; **Original rules** on the Briefing tab switches back to plain code. Claude only does the writing. It sees a donor ID, a name token, the reason, and gift and contact details without names. The **What Claude sees** panel shows the exact data for each donor. Paste a reply containing the token into the draft and the name is filled in on screen.
+The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{listId}/recommendations/{constituentId}. See [the persistence brief](plans/agents/mohamed.md). A compatible extension adds Outlook and Gmail buttons. They pass the reviewed subject and body only, leaving the recipient blank. Opening or copying an email never marks it sent. The contact CSV reflects the latest call or confirmed email per card. Review and defer do not count as outreach. The draft request contains approved reason, tone and numeric signals only.
+
+Saved Jev results order the eligible donors by default; **Team ranking** on the Briefing tab switches back. The page never calls Jev.
 
 To refresh after new exports:
 
@@ -83,7 +106,7 @@ Do not share or commit `app/pii.local.js` or the export zip.
 ## What we'd build next
 
 1. **A top-donors view for the CEO** (IDs plus totals, with names shown only locally).
-2. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alex's own past emails.
+2. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alicia's own past emails.
 
 ## Team
 

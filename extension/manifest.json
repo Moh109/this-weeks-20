@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "This Week's 20 — Compose Handoff",
+  "short_name": "TW20 Compose",
+  "version": "0.1.0",
+  "description": "Opens an Outlook Web or Gmail compose tab from a reviewed draft in This Week's 20. Leaves recipient blank; never sends or reads mail.",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "This Week's 20 Compose Handoff",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

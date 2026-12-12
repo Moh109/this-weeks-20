@@ -8,3 +8,16 @@ app/pii.local.js
 .DS_Store
 __pycache__/
 .venv/
+
+# Visual Studio and .NET
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+.env.*
+!.env.example
+.vercel/
+**/secrets.json
+**/appsettings.Local.json
+**/appsettings.*.local.json

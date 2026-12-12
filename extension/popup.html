@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>This Week's 20 — Compose Handoff</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="panel">
+    <header class="header">
+      <h1>This Week's 20</h1>
+      <p class="subtitle">Compose handoff for Outlook Web &amp; Gmail</p>
+    </header>
+
+    <section class="card" aria-labelledby="outlook-account-label">
+      <h2 id="outlook-account-label">Outlook Web account</h2>
+      <p class="hint">Choose which Outlook Web inbox Alicia uses.</p>
+      <label class="radio-row">
+        <input type="radio" name="outlookAccount" value="office" checked />
+        <span><strong>Work / Microsoft 365</strong> (outlook.office.com)</span>
+      </label>
+      <label class="radio-row">
+        <input type="radio" name="outlookAccount" value="live" />
+        <span><strong>Personal Outlook.com</strong> (outlook.live.com)</span>
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="guardrails-label">
+      <h2 id="guardrails-label">Guardrails</h2>
+      <ul class="rules">
+        <li>Leaves <strong>To</strong> blank for manual lookup in Raiser's Edge</li>
+        <li>Never sends mail or reads your mailbox</li>
+        <li>Never stores donor drafts or marks cards emailed</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="smoke-label">
+      <h2 id="smoke-label">Synthetic smoke test</h2>
+      <p class="hint">Opens a compose tab with invented sample text only.</p>
+      <div class="actions">
+        <button id="test-outlook" type="button" class="btn btn-primary">Test Outlook Web</button>
+        <button id="test-gmail" type="button" class="btn">Test Gmail</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

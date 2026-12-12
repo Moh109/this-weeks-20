@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>This Week's 20 — Extension Smoke Test (Synthetic Data Only)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 28px auto; padding: 0 16px; color: #1f2421; background: #f8f7f4; }
+    .card { background: #fff; border: 1px solid #dfdbd2; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    textarea { min-height: 120px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button { padding: 8px 14px; border-radius: 6px; border: 1px solid #1d5c46; background: #1d5c46; color: #fff; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #fff; color: #1f2421; border-color: #bbb; }
+    pre { background: #181c1a; color: #e8f5ee; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eee; }
+    .badge.ok { background: #d6f0e3; color: #124833; }
+  </style>
+</head>
+<body>
+  <h1>This Week's 20 — Compose Extension Smoke Test</h1>
+  <p>Uses <strong>invented synthetic data only</strong>. Verify on <code>http://localhost</code> or <code>http://127.0.0.1</code> after loading <code>extension/</code> unpacked in Chrome.</p>
+
+  <div class="card">
+    <div>Extension detected via DOM attribute: <span id="detected" class="badge">checking...</span></div>
+    <div class="row">
+      <button id="btn-ping" type="button" class="secondary">Ping Extension</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <label for="subject">Reviewed Subject (Synthetic)</label>
+    <input id="subject" value="Checking in on your monthly support (Synthetic Donor #42)" />
+
+    <label for="body">Reviewed Body (Synthetic)</label>
+    <textarea id="body">Hello [Donor Name],
+
+Thank you for your ongoing monthly generosity with our community food bank. We noticed a recent card update may be needed and wanted to share a quick link whenever it is convenient for you.
+
+Warmly,
+Alicia (Synthetic Smoke Test — No Real Data)</textarea>
+
+    <div class="row">
+      <button id="btn-outlook-office" type="button">Open Outlook Web (M365)</button>
+      <button id="btn-outlook-live" type="button" class="secondary">Open Outlook.com (Personal)</button>
+      <button id="btn-gmail" type="button" class="secondary">Open Gmail</button>
+      <button id="btn-reject-recipient" type="button" class="secondary">Test Reject Recipient Guardrail</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong>Last Extension Response</strong>
+    <pre id="log">(waiting)</pre>
+  </div>
+
+  <script>
+    const detectedEl = document.getElementById("detected");
+    const logEl = document.getElementById("log");
+    const subjectEl = document.getElementById("subject");
+    const bodyEl = document.getElementById("body");
+
+    function updateDetected() {
+      const ok = document.documentElement.dataset.tw20ComposeExt === "1";
+      detectedEl.textContent = ok
+        ? `connected (v${document.documentElement.dataset.tw20ComposeVersion}, ${document.documentElement.dataset.tw20ComposeProviders})`
+        : "not detected (load unpacked extension and reload)";
+      detectedEl.className = ok ? "badge ok" : "badge";
+    }
+
+    function sendToExtension(message) {
+      const requestId = `smoke-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+      return new Promise((resolve) => {
+        const timeout = setTimeout(() => {
+          window.removeEventListener("message", onMsg);
+          resolve({ ok: false, errorCode: "TIMEOUT", error: "No response from extension within 3s." });
+        }, 3000);
+
+        function onMsg(event) {
+          if (event.source !== window || event.origin !== window.location.origin) return;
+          const data = event.data;
+          if (!data || data.source !== "tw20-extension") return;
+          if (data.requestId && data.requestId !== requestId) return;
+          if (data.type === "TW20_COMPOSE_READY") return;
+          clearTimeout(timeout);
+          window.removeEventListener("message", onMsg);
+          resolve(data);
+        }
+
+        window.addEventListener("message", onMsg);
+        window.postMessage({ source: "tw20-app", requestId, ...message }, window.location.origin);
+      });
+    }
+
+    function show(obj) {
+      window.__lastSmokeResult = obj;
+      logEl.textContent = JSON.stringify(obj, null, 2);
+    }
+
+    document.getElementById("btn-ping").addEventListener("click", async () => {
+      show(await sendToExtension({ type: "TW20_COMPOSE_PING" }));
+    });
+
+    document.getElementById("btn-outlook-office").addEventListener("click", async () => {
+      show(await sendToExtension({
+        type: "TW20_OPEN_COMPOSE",
+        provider: "outlook",
+        outlookAccount: "office",
+        subject: subjectEl.value,
+        body: bodyEl.value
+      }));
+    });
+
+    document.getElementById("btn-outlook-live").addEventListener("click", async () => {
+      show(await sendToExtension({
+        type: "TW20_OPEN_COMPOSE",
+        provider: "outlook",
+        outlookAccount: "live",
+        subject: subjectEl.value,
+        body: bodyEl.value
+      }));
+    });
+
+    document.getElementById("btn-gmail").addEventListener("click", async () => {
+      show(await sendToExtension({
+        type: "TW20_OPEN_COMPOSE",
+        provider: "gmail",
+        subject: subjectEl.value,
+        body: bodyEl.value
+      }));
+    });
+
+    document.getElementById("btn-reject-recipient").addEventListener("click", async () => {
+      show(await sendToExtension({
+        type: "TW20_OPEN_COMPOSE",
+        provider: "outlook",
+        to: "synthetic-should-reject@example.invalid",
+        subject: subjectEl.value,
+        body: bodyEl.value
+      }));
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.data?.source === "tw20-extension" && event.data?.type === "TW20_COMPOSE_READY") {
+        updateDetected();
+      }
+    });
+
+    updateDetected();
+  </script>
+</body>
+</html>
