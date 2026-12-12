@@ -16,7 +16,7 @@ Secondary user: the **Director of Development**, who gets a progress view.
 
 ## What it does
 
-It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), removes names and ZIPs as soon as they load, and ranks this week's 20 contacts. In order:
+It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), keeps names and ZIPs on this computer (they are never sent to an AI), and ranks this week's 20 contacts. In order:
 
 1. failed monthly cards
 2. unthanked gifts
@@ -46,7 +46,7 @@ It writes `donors/output/weekly_list.csv`.
 **Works today:**
 
 - Ranking the 20 donors from the exports, in the browser and in Python (same rules, same result)
-- Names and ZIPs removed on load; the output is checked so no name column can leak
+- Names and ZIPs shown on screen only; Claude gets a `[[NAME:id]]` token, and Jev gets only listed fields with known values
 - Tuesday briefing, a work list split by day, one-click outcomes, a Thursday handoff, and a Raiser's Edge contact-log CSV export
 - Director tab with live counts from Alex's clicks
 
@@ -60,7 +60,18 @@ It writes `donors/output/weekly_list.csv`.
 
 ## How it works
 
-Plain code does the choosing, so the same exports always give the same list. Claude only does the writing, and it only ever sees a donor ID, the reason and gift amounts and dates. The **What Claude sees** panel shows the exact data for each donor.
+By default, saved results from the Jev model pick and order the 20 donors; **Original rules** on the Briefing tab switches back to plain code. Claude only does the writing. It sees a donor ID, a name token, the reason, and gift and contact details without names. The **What Claude sees** panel shows the exact data for each donor. Paste a reply containing the token into the draft and the name is filled in on screen.
+
+To refresh after new exports:
+
+```
+python donors/build_pii.py <export zip>      # names for display: app/pii.local.js (git-ignored)
+python donors/build_rows.py <export zip>     # de-identified rows
+python donors/jev_rank.py donors/output/donor_rows.json --out donors/output/ranked_jev
+python donors/embed_jev.py                   # put the results in the page
+```
+
+Do not share or commit `app/pii.local.js` or the export zip.
 
 ## What the food bank would need to use this
 
@@ -71,9 +82,8 @@ Plain code does the choosing, so the same exports always give the same list. Cla
 
 ## What we'd build next
 
-1. **Show names on screen, never to Claude.** The food bank told us it's fine for the app to show PII locally as long as it doesn't go over the wire to Claude. Plan: keep the full export in a local SQLite file, swap each name for a token (like `[[DONOR_7]]`) before anything goes to Claude, and swap the real name back into the draft on Alex's machine. Alex gets personal drafts, and Claude never sees a name.
-2. **A top-donors view for the CEO** (IDs plus totals, with names shown only locally).
-3. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alex's own past emails.
+1. **A top-donors view for the CEO** (IDs plus totals, with names shown only locally).
+2. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alex's own past emails.
 
 ## Team
 

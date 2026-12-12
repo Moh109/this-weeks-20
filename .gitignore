@@ -1,5 +1,10 @@
 .env
+.env.*
 *.key
+# raw exports that include donor names and ZIPs
+sample-data/*.zip
+# donor names and ZIPs for local display
+app/pii.local.js
 .DS_Store
 __pycache__/
 .venv/
