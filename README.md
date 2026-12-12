@@ -83,7 +83,7 @@ It writes `donors/output/weekly_list.csv`.
 
 The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{listId}/recommendations/{constituentId}. See [the persistence brief](plans/agents/mohamed.md). A compatible extension adds Outlook and Gmail buttons. They pass the reviewed subject and body only, leaving the recipient blank. Opening or copying an email never marks it sent. The contact CSV reflects the latest call or confirmed email per card. Review and defer do not count as outreach. The draft request contains approved reason, tone and numeric signals only.
 
-Saved Jev results order the eligible donors by default; **Team ranking** on the Briefing tab switches back. The page never calls Jev.
+Hosted, the server ranks with Jev when `Jev__ApiKey` is set. Opened as a file, the page uses saved Jev results instead; the Briefing tab switches between the two. For a TypeSafe key, also set `Jev__BaseUrl=https://api.typesafe.ai/v1/systemone` and `Jev__Model=jev-latest` (the defaults point at OpenRouter).
 
 To refresh after new exports:
 

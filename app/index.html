@@ -4756,7 +4756,8 @@ const short = d => D(d).toLocaleDateString("en-US",{month:"short",day:"numeric"}
 let RUN, WEEK=[], SINCE={}, STATE={};
 
 /* ---------- Jev: results saved by donors/jev_rank.py. The page never calls Jev. ---------- */
-let JEV=null, ENGINE="jev", DATA=null;
+// Hosted, the server ranks with Jev live. Opened as a file, the saved results are used.
+let JEV=null, ENGINE=location.protocol==="file:"?"jev":"rules", DATA=null;
 const toJev = list => list.length ? Object.fromEntries(list.map(x=>[x.constituent_id,x])) : null;
 const embeddedJev = () => toJev(JSON.parse($("jev-results").textContent));
 const useJev = () => ENGINE==="jev" && !!JEV;
@@ -4902,7 +4903,7 @@ function brief(){
         <div class="bar8"><i style="width:${dn/(rs.length||1)*100}%"></i></div><span class="meta">${dn} of ${rs.length} done</span>
         <button class="btn ${d==="Tue"?"red":""}" ${rs.length?"":"disabled"} onclick="startDay('${d}')">${dn===rs.length?"Review":"Start "+dayName[d]} →</button></div>`; }).join("")}</div>
     ${JEV?`<div class="load"><span style="font-size:28px">🧭</span><p><b>Prioritized by ${useJev()?"Jev":"the team ranking"}.</b> ${useJev()?"Saved Jev results order the eligible donors and suggest how to contact each one. Jev received giving history, never names or ZIPs.":"Ranking API when hosted, local rules offline."}</p>
-      <div class="seg" style="margin:0"><button class="${ENGINE==='jev'?'on':''}" onclick="setEngine('jev')">Jev</button><button class="${ENGINE==='rules'?'on':''}" onclick="setEngine('rules')">Team ranking</button></div></div>`:""}
+      <div class="seg" style="margin:0"><button class="${ENGINE==='jev'?'on':''}" onclick="setEngine('jev')">Saved Jev results</button><button class="${ENGINE==='rules'?'on':''}" onclick="setEngine('rules')">Team ranking</button></div></div>`:""}
     <div class="load"><span style="font-size:28px">📥</span><p><b>Using this week's Raiser's Edge exports.</b> To refresh, drop in the donors, gifts and contact-log CSVs. Optionally include appeals. Use synthetic data only. Hosted ranking receives donor IDs, profile signals and histories without donor names or ZIPs. The status service receives a list key, donor ID, status and outcome. Drafts use anonymous signals. Names are filled in on this screen only.</p>
       <button class="btn" onclick="$('files').click()">Load new exports</button><button class="btn sm" onclick="useSample()">Reset to sample</button></div>`;
 }
