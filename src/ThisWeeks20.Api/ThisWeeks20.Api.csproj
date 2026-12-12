@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -8,6 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="../ThisWeeks20.Abstractions/ThisWeeks20.Abstractions.csproj" />
     <ProjectReference Include="../ThisWeeks20.Business/ThisWeeks20.Business.csproj" />
-    <Content Include="../../app/index.html" Link="app/index.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../app/index.html;../../app/outreach-api.js" Link="app/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

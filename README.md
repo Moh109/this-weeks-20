@@ -6,6 +6,10 @@
 
 ## Visual Studio quick start
 
+[Team agent briefs and API smoke tests](plans/agents/README.md) · [Vercel handoff](plans/vercel.md)
+
+POST /api/drafts accepts [approved signals](docs/integration/draft.json) and returns an editable offline template. The [optional browser client](app/outreach-api.js) is ready for integration. The page does not call it yet.
+
 Open [ThisWeeks20.sln](ThisWeeks20.sln) with the .NET 8 SDK and ASP.NET workload. Select **ThisWeeks20.Api** as the startup project and press F5. From a terminal, run the following at the repository root.
 
     dotnet build ThisWeeks20.sln

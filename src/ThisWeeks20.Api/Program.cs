@@ -1,3 +1,4 @@
+using ThisWeeks20.Api;
 using System.Text.Json.Serialization;
 using ThisWeeks20.Business;
 using ThisWeeks20.Ranking;
@@ -8,13 +9,17 @@ builder.Services.AddScoped<IDonorRanker, SampleDonorRanker>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
 
+builder.Services.AddDrafting();
 var app = builder.Build();
+app.MapDrafting();
 var home = Path.Combine(AppContext.BaseDirectory, "app", "index.html");
 if (!File.Exists(home))
     throw new FileNotFoundException("Rebuild the API to copy app/index.html.", home);
 
 app.MapGet("/", () => Results.File(home, "text/html; charset=utf-8"));
 app.MapGet("/index.html", () => Results.File(home, "text/html; charset=utf-8"));
+app.MapGet("/outreach-api.js", () => Results.File(
+    Path.Combine(AppContext.BaseDirectory, "app", "outreach-api.js"), "text/javascript; charset=utf-8"));
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 app.MapPost("/api/rank", async (RankingRequest request, IDonorRanker ranker, CancellationToken ct) =>
 {
