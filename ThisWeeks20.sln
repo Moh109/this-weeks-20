@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ThisWeeks20.Storage.Check",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ThisWeeks20.Ranking.Check", "tests\ThisWeeks20.Ranking.Check\ThisWeeks20.Ranking.Check.csproj", "{C0A6F57A-7114-4A52-BFAF-77DC3ADA4EAE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ThisWeeks20.Drafting.Check", "tests\ThisWeeks20.Drafting.Check\ThisWeeks20.Drafting.Check.csproj", "{C471FA6C-ECE0-4938-85F0-82F69DF08A99}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -101,6 +103,18 @@ Global
 		{C0A6F57A-7114-4A52-BFAF-77DC3ADA4EAE}.Release|x64.Build.0 = Release|Any CPU
 		{C0A6F57A-7114-4A52-BFAF-77DC3ADA4EAE}.Release|x86.ActiveCfg = Release|Any CPU
 		{C0A6F57A-7114-4A52-BFAF-77DC3ADA4EAE}.Release|x86.Build.0 = Release|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Debug|x64.Build.0 = Debug|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Debug|x86.Build.0 = Debug|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Release|x64.ActiveCfg = Release|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Release|x64.Build.0 = Release|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Release|x86.ActiveCfg = Release|Any CPU
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -109,5 +123,6 @@ Global
 		{36952BA3-C05B-4DFE-BC65-DBD7152EDF3F} = {BA821988-7FF2-4834-832C-D095E875DFD6}
 		{C730F503-5AC7-40C8-A8C7-ED8565E7CE36} = {3331F8B9-14F2-4E5C-B159-0FFC389F146B}
 		{C0A6F57A-7114-4A52-BFAF-77DC3ADA4EAE} = {3331F8B9-14F2-4E5C-B159-0FFC389F146B}
+		{C471FA6C-ECE0-4938-85F0-82F69DF08A99} = {3331F8B9-14F2-4E5C-B159-0FFC389F146B}
 	EndGlobalSection
 EndGlobal

@@ -10,7 +10,7 @@ var jevEnabled = builder.Services.AddRanking(builder.Configuration); // Jev when
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
 
-builder.Services.AddDrafting();
+var claudeEnabled = builder.Services.AddDrafting(builder.Configuration, builder.Environment); // Claude when Anthropic:ApiKey is set, else templates
 builder.Services.AddOutreach();
 builder.Services.AddSupabaseStorage(builder.Configuration); // replaces in-memory when ConnectionStrings:Supabase is set
 var app = builder.Build();
@@ -28,7 +28,7 @@ app.MapGet("/outreach-api.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "outreach-api.js"), "text/javascript; charset=utf-8"));
 app.MapGet("/card-draft.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "card-draft.js"), "text/javascript; charset=utf-8"));
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok", ranking = jevEnabled ? "jev" : "offline", jev = JevDonorRanker.LastResult }));
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", ranking = jevEnabled ? "jev" : "offline", jev = JevDonorRanker.LastResult, drafting = claudeEnabled ? "claude" : "template" }));
 app.MapPost("/api/rank", async (RankingRequest request, IDonorRanker ranker, CancellationToken ct) =>
 {
     if (request.AsOf == default || request.Limit is < 1 or > 25 || request.Donors is null)

@@ -83,6 +83,8 @@ It writes `donors/output/weekly_list.csv`.
 
 The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{listId}/recommendations/{constituentId}. See [the persistence brief](plans/agents/mohamed.md). A compatible extension adds Outlook and Gmail buttons. They pass the reviewed subject and body only, leaving the recipient blank. Opening or copying an email never marks it sent. The contact CSV reflects the latest call or confirmed email per card. Review and defer do not count as outreach. The draft request contains approved reason, tone and numeric signals only.
 
+Drafts work the same way: the server drafts with Claude when `Anthropic:ApiKey` is set (Manage User Secrets locally, `Anthropic__ApiKey` on Vercel), and GET /api/health reports `drafting: "claude"` or `"template"`. Hosted, paid drafting also needs `Drafting__EnableClaude=true`; only set it where /api/drafts is behind access controls. Claude receives only the reason, tone and three numeric signals. A draft that breaks a rule (120 words, `[Name]`, signed Alicia, no payment-detail requests, no invented numbers), a timeout or a provider error returns the template, and `generatedBy` says which one you got. Checks: `dotnet run --project tests/ThisWeeks20.Drafting.Check` (add `-- --live` with `Anthropic__ApiKey` set for one paid call).
+
 Hosted, the server ranks with Jev when `Jev__ApiKey` is set. Opened as a file, the page uses saved Jev results instead; the Briefing tab switches between the two. For a TypeSafe key, also set `Jev__BaseUrl=https://api.typesafe.ai/v1/systemone` and `Jev__Model=jev-latest` (the defaults point at OpenRouter).
 
 To refresh after new exports:
