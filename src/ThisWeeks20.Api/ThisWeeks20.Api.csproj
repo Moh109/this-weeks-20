@@ -9,6 +9,6 @@
     <ProjectReference Include="../ThisWeeks20.Abstractions/ThisWeeks20.Abstractions.csproj" />
     <ProjectReference Include="../ThisWeeks20.Business/ThisWeeks20.Business.csproj" />
     <ProjectReference Include="../ThisWeeks20.Storage/ThisWeeks20.Storage.csproj" />
-    <Content Include="../../app/index.html;../../app/outreach-api.js;../../app/card-draft.js" Link="app/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../app/index.html;../../app/outreach-api.js;../../app/card-draft.js;../../app/mcfb-logo.png" Link="app/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

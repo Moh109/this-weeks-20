@@ -2,7 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /work
 COPY src/ src/
-COPY app/index.html app/outreach-api.js app/card-draft.js app/
+COPY app/index.html app/outreach-api.js app/card-draft.js app/mcfb-logo.png app/
 RUN dotnet publish src/ThisWeeks20.Api/ThisWeeks20.Api.csproj -c Release -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0

@@ -26,6 +26,8 @@ app.MapGet("/", () => Results.File(home, "text/html; charset=utf-8"));
 app.MapGet("/index.html", () => Results.File(home, "text/html; charset=utf-8"));
 app.MapGet("/outreach-api.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "outreach-api.js"), "text/javascript; charset=utf-8"));
+app.MapGet("/mcfb-logo.png", () => Results.File(
+    Path.Combine(AppContext.BaseDirectory, "app", "mcfb-logo.png"), "image/png"));
 app.MapGet("/card-draft.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "card-draft.js"), "text/javascript; charset=utf-8"));
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok", ranking = jevEnabled ? "jev" : "offline", jev = JevDonorRanker.LastResult, drafting = claudeEnabled ? "claude" : "template" }));
