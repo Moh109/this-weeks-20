@@ -1,0 +1,14 @@
+gift_id,constituent_id,gift_date,amount,payment_method,appeal_code,fund,gift_type,acknowledged,acknowledged_on
+TG0001,T900001,2026-08-05,50.00,Recurring card,MONTHLY,General operating,Recurring,yes,2026-08-05
+TG0002,T900001,2026-09-05,50.00,Recurring card,MONTHLY,General operating,Recurring,yes,2026-09-05
+TG0003,T900002,2026-11-05,25.00,Recurring card,MONTHLY,General operating,Recurring,yes,2026-11-05
+TG0004,T900002,2026-12-05,25.00,Recurring card,MONTHLY,General operating,Recurring,yes,2026-12-05
+TG0005,T900003,2025-12-10,500.00,Online card,ONLINE,General operating,One-time,yes,2025-12-10
+TG0006,T900004,2026-12-08,100.00,Online card,ONLINE,General operating,One-time,yes,2026-12-08
+TG0007,T900005,2025-03-01,40.00,Online card,ONLINE,General operating,One-time,yes,2025-03-01
+TG0008,T900005,2026-10-01,60.00,Online card,ONLINE,General operating,One-time,yes,2026-10-01
+TG0009,T900006,2025-12-01,900.00,Online card,ONLINE,General operating,One-time,yes,2025-12-01
+TG0010,T900007,2025-11-20,800.00,Online card,ONLINE,General operating,One-time,yes,2025-11-20
+TG0011,T900008,2025-11-15,700.00,Online card,ONLINE,General operating,One-time,yes,2025-11-15
+TG0012,T900009,2025-12-02,300.00,Online card,ONLINE,General operating,One-time,yes,2025-12-02
+TG0013,T900010,2025-12-03,200.00,Online card,ONLINE,General operating,One-time,yes,2025-12-03

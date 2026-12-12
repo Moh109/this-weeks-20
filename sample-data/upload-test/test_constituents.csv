@@ -1,0 +1,11 @@
+constituent_id,display_name,constituent_type,zip,has_email,has_phone,do_not_solicit,assigned_to,first_gift_date,first_gift_channel,last_gift_date,last_gift_amount,gift_count,lifetime_giving_since_2024,largest_gift,gave_fy25,gave_fy26,gave_fy27_so_far,monthly_status,monthly_amount,giving_society_fy26,volunteer_hours_last_12_mo,events_attended
+T900001,Test Alpha (card failed),Individual,00000,yes,yes,no,,2026-08-05,Online card,2026-09-05,50.00,2,100.00,50.00,no,no,yes,Card failed,50,,0,
+T900002,Test Bravo (verify first),Individual,00000,yes,yes,no,,2026-11-05,Online card,2026-12-05,25.00,2,50.00,25.00,no,no,yes,Card failed,25,,0,
+T900003,Test Charlie (lapsed),Individual,00000,yes,yes,no,,2025-12-10,Online card,2025-12-10,500.00,1,500.00,500.00,no,yes,no,,,,0,
+T900004,Test Delta (new donor),Individual,00000,yes,yes,no,,2026-12-08,Online card,2026-12-08,100.00,1,100.00,100.00,no,no,yes,,,,0,
+T900005,Test Echo (volunteer),Individual,00000,yes,yes,no,,2025-03-01,Online card,2026-10-01,60.00,2,100.00,60.00,yes,no,yes,,,,24,
+T900006,Test Foxtrot (do not solicit),Individual,00000,yes,yes,yes,,2025-12-01,Online card,2025-12-01,900.00,1,900.00,900.00,no,yes,no,,,,0,
+T900007,Test Golf (contacted recently),Individual,00000,yes,yes,no,,2025-11-20,Online card,2025-11-20,800.00,1,800.00,800.00,no,yes,no,,,,0,
+T900008,Test Hotel (unreachable),Individual,00000,no,no,no,,2025-11-15,Online card,2025-11-15,700.00,1,700.00,700.00,no,yes,no,,,,0,
+T900009,Test India (email only),Individual,00000,yes,no,no,,2025-12-02,Online card,2025-12-02,300.00,1,300.00,300.00,no,yes,no,,,,0,
+T900010,Test Juliett (phone only),Individual,00000,no,yes,no,,2025-12-03,Online card,2025-12-03,200.00,1,200.00,200.00,no,yes,no,,,,0,
