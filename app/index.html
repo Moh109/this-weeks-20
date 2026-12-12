@@ -5021,9 +5021,10 @@ async function restoreProgress(){
   $("sync").textContent="Checking saved progress…";
   try {
     if(!WEEK.length){ $("sync").textContent="No recommendations this week"; return; }
-    // The server freezes membership for an import. A changed ranking needs its own key.
+    // The server freezes membership for an import. Key the list on WHO is on it, not the order:
+    // Jev can reorder slightly between loads, and saved progress must survive a refresh.
     const members=WEEK.map((r,i)=>({constituentId:r.id,rank:i+1}));
-    const signature=JSON.stringify([SINCE.to,members]);
+    const signature=JSON.stringify([SINCE.to,members.map(m=>m.constituentId).sort()]);
     const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(signature));
     if(snapshot!==STATE) return;
     const importKey="weekly:"+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
