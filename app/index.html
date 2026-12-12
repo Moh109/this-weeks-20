@@ -104,6 +104,22 @@
 
   /* Director */
   .dir{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+  .leaders{margin-bottom:16px}
+  .leaders header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .leaders select{font:inherit;color:var(--ink);padding:7px;border-radius:8px;background:white;border:1px solid var(--line)}
+  .leaders table{border-collapse:collapse;width:100%;font-size:14px}
+  .leaders td,.leaders th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}
+  .leaders th{color:var(--ink2);font-weight:600;font-size:13px}
+  .leaders td:nth-child(2){font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+  .leaders small{display:block;color:var(--ink2)}
+  @media(max-width:660px){
+    .leaders thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+    .leaders tr{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+    .leaders td{display:block;border:0;padding:0}
+    .leaders td:nth-child(3)::after{content:" gifts"}
+    .leaders td:nth-child(4)::before{content:"Latest "}
+    .leaders td:last-child{grid-column:1/-1}
+  }
   .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
   .tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
   .tile h3{margin:0 0 2px;font-size:16px}
@@ -4780,11 +4796,23 @@ const useJev = () => ENGINE==="jev" && !!JEV;
 const CHANNEL = {visit:"🤝 Visit",phone:"📞 Phone",email:"✉️ Email",letter:"📮 Letter"};
 
 /* ---------- Names and ZIPs: held here and shown on screen only ---------- */
+// Fictional names from the event sample, used only when loading that sample.
+const sampleNames={"C104201":["Arden Firewheel","77316"],"C104206":["Hayden Basketflower & Peyton Basketflower","77389"],"C104213":["Bailey Sandburr & Rowan Sandburr","77024"],"C104214":["Drew Bluestem","77380"],"C104220":["Avery Sabinewood","77356"],"C104222":["Avery Horsemint","77379"],"C104226":["Sawyer Bluebonnet & Lennox Bluebonnet","77365"],"C104233":["Marlow Dewberry","77365"],"C104238":["Blake Brazosby & Finley Brazosby","77345"],"C104243":["Gray Llanofield & Kendall Llanofield","77386"],"C104247":["Robin Firewheel","77304"],"C104250":["Val Paintbrush","77302"],"C104254":["Charlie Prairieview","77302"],"C104260":["Lou Pecanwood & Harper Pecanwood","77354"],"C104261":["Reese Caliche","77355"],"C104262":["Charlie Horsemint & Charlie Horsemint","77365"],"C104264":["Jamie Brazosby","77378"],"C104268":["Jordan Sotol","77318"],"C104269":["Arden Mayhaw","77024"],"C104274":["Hayden Llanofield","77345"],"C104275":["Finley Gayfeather","77304"],"C104282":["Shiloh Bluestem","77362"],"C104285":["Skyler Bayouline","77306"],"C104288":["Briar Gayfeather","77303"],"C104294":["Alex Bayouline","77355"],"C104299":["Jordan Lantana & Mel Lantana","75201"],"C104301":["Lennox Brazosby & Terry Brazosby","77354"],"C104308":["Val Mayhaw & Drew Mayhaw","77378"],"C104311":["Charlie Yaupon","77365"],"C104315":["Noel Texasstar","77386"],"C104320":["Devon Agarita","77354"],"C104326":["Mel Prairieview","77449"],"C104328":["Cameron Huisache","77354"],"C104332":["Eden Lantana","77386"],"C104333":["Ari Mistflower","77024"],"C104338":["Tatum Roadrunner & Jules Roadrunner","77386"],"C104340":["Avery Sandburr","75201"],"C104341":["Finley Pecanwood & Logan Pecanwood","77380"],"C104346":["Ari Winecup","77449"],"C104352":["Charlie Caliche","77345"],"C104357":["Dakota Bayouline","77354"],"C104362":["Nico Horsemint","77306"],"C104369":["Briar Redbud & Logan Redbud","77380"],"C104373":["Eden Bluestem & Sage Bluestem","77318"],"C104375":["Gray Gayfeather","77318"],"C104380":["Jesse Sotol","77389"],"C104386":["Hollis Llanofield","77024"],"C104392":["Jesse Cypressgrove","77355"],"C104397":["Peyton Bluebonnet","77365"],"C104401":["Peyton Bluestem & Jody Bluestem","77302"],"C104404":["Corey Mesquite","77355"],"C104405":["Bailey Switchgrass","77304"],"C104410":["Alex Cypressgrove","77384"],"C104413":["Gray Redbud","77357"],"C104417":["Jesse Llanofield & Nico Llanofield","77345"],"C104423":["Dakota Bluestem","77356"],"C104430":["Gray Mistflower","77357"],"C104435":["Skyler Roadrunner & Drew Roadrunner","77384"],"C104442":["Kai Sotol & Jordan Sotol","77302"],"C104445":["Quinn Sabinewood & Terry Sabinewood","77389"],"C104450":["Robin Prairieview","77386"],"C104455":["Logan Bluestem","77302"],"C104456":["Harper Horsemint","77385"],"C104457":["Kendall Armadillo","77304"],"C104462":["Lane Agarita","77389"],"C104464":["Harper Indigobush","77365"],"C104471":["Corey Yaupon","77355"],"C104478":["Reese Coralbean","77384"],"C104483":["Nico Bluebonnet","77306"],"C104487":["Jordan Basketflower","77381"],"C104489":["Micah Sabinewood","77301"],"C104496":["Arden Llanofield & Riley Llanofield","77357"],"C104501":["Hollis Dewberry & Gray Dewberry","77316"],"C104504":["Greer Prairieview","77365"],"C104508":["Ellis Lantana & Charlie Lantana","77357"],"C104511":["Greer Bluestem","77306"],"C104517":["Noel Loblolly & Casey Loblolly","77303"],"C104518":["Shiloh Huisache & Flynn Huisache","77302"],"C104524":["Sawyer Firewheel","77385"],"C104525":["Val Indigobush & Reese Indigobush","77318"],"C104531":["Arden Bluestem & Jesse Bluestem","77316"],"C104536":["Alex Bluestem","77378"],"C104538":["Jordan Mesquite","77339"],"C104543":["Finley Bayouline","77386"],"C104550":["Avery Indigobush","77449"],"C104556":["Greer Winecup & Taylor Winecup","77301"],"C104558":["Oakes Texasstar","77318"],"C104565":["Nico Bayouline","77362"],"C104568":["Sawyer Loblolly","77357"],"C104570":["Ember Persimmon","77365"],"C104576":["Frankie Winecup","77345"],"C104581":["Riley Texasstar & Sam Texasstar","77318"],"C104587":["Lennox Yucca","77355"],"C104592":["Jamie Horsemint","77354"],"C104597":["Finley Mistflower","77354"],"C104598":["Rowan Coralbean","77345"],"C104600":["Ellis Mistflower","75201"],"C104604":["Peyton Sotol","77381"],"C104611":["Emerson Redbud & Remy Redbud","77365"],"C104615":["Lane Persimmon & Arden Persimmon","77316"],"C104617":["Riley Bluestem","75201"],"C104620":["Alex Bluebonnet","77345"],"C104624":["Finley Agarita","77362"],"C104631":["Finley Winecup","77384"],"C104635":["Harper Switchgrass & Tatum Switchgrass","77306"],"C104640":["Hollis Switchgrass & River Switchgrass","77303"],"C104647":["Tatum Sandburr","77378"],"C104652":["Robin Cypressgrove","77386"],"C104658":["River Switchgrass","77303"],"C104662":["Jules Sandburr & Jamie Sandburr","77379"],"C104669":["Lennox Sabinewood","77381"],"C104676":["Jesse Winecup","77301"],"C104677":["Dallas Loblolly","77339"],"C104680":["Bailey Zexmenia & Jules Zexmenia","77365"],"C104681":["Ellis Basketflower & Reese Basketflower","77380"],"C104686":["Ari Gayfeather","77449"],"C104688":["Gray Persimmon","77355"],"C104694":["Morgan Goldenrod","77386"],"C104699":["Drew Texasstar","77384"],"C104706":["Indigo Horsemint & Avery Horsemint","77380"],"C104710":["Logan Switchgrass & Remy Switchgrass","77357"],"C104712":["Lane Goldenrod","77382"],"C104716":["Gray Yaupon & Wren Yaupon","77386"],"C104717":["Jody Sandburr","77301"],"C104722":["Frankie Caliche","77365"],"C104726":["Terry Basketflower","77357"],"C104732":["Harper Pecanwood & Gray Pecanwood","77301"],"C104738":["Merritt Caliche","77365"],"C104745":["Eden Horsemint","77449"],"C104751":["Ember Zexmenia","77384"],"C104752":["Shiloh Pricklypear","77306"],"C104756":["Logan Sotol","77355"],"C104759":["Kit Horsemint","77381"],"C104760":["Remy Persimmon","77379"],"C104764":["Marlow Sandburr","77345"],"C104771":["Dallas Armadillo","77354"],"C104775":["Wren Bayouline","77355"],"C104777":["Sage Sandburr","77304"],"C104778":["Dallas Redbud","77306"],"C104784":["Wren Yaupon & Lane Yaupon","77345"],"C104790":["River Basketflower & Sasha Basketflower","77303"],"C104792":["Rory Cypressgrove","77873"],"C104793":["Rowan Gayfeather","77386"],"C104796":["Finley Lantana & Corey Lantana","77384"],"C104800":["Blake Coralbean","77382"],"C104807":["Alex Pricklypear","77357"],"C104809":["Noel Pecanwood","77302"],"C104812":["River Sabinewood","77355"],"C104815":["Rowan Brazosby","77301"],"C104816":["Cameron Yucca","77302"],"C104818":["Blake Switchgrass","77384"],"C104819":["Sasha Loblolly","77304"],"C104822":["Micah Switchgrass & Reese Switchgrass","77873"],"C104824":["Emerson Pecanwood & Finley Pecanwood","75201"],"C104827":["Rory Roadrunner","77304"],"C104828":["Finley Sabinewood","77365"],"C104835":["Avery Winecup","77303"],"C104842":["Jody Mistflower & Ari Mistflower","77304"],"C104847":["Sam Paintbrush","77339"],"C104853":["Merritt Huisache & Shiloh Huisache","77381"],"C104855":["Ellis Texasstar & Hayden Texasstar","77380"],"C104859":["Jody Goldenrod","77385"],"C104862":["Hollis Indigobush & Ember Indigobush","75201"],"C104864":["Wren Indigobush","77355"],"C104871":["Sage Winecup","77306"],"C104874":["Riley Hackberry & Jules Hackberry","77380"],"C104875":["Ari Paintbrush","77381"],"C104879":["Lennox Yaupon","77302"],"C104885":["Drew Zexmenia","77303"],"C104889":["Parker Texasstar & Riley Texasstar","77385"],"C104894":["Jody Huisache & Val Huisache","77449"],"C104895":["Quinn Texasstar & Eden Texasstar","77380"],"C104898":["Mel Loblolly","77304"],"C104903":["Rory Lantana & Skyler Lantana","77379"],"C104905":["Riley Yaupon","77301"],"C104907":["Toby Sandburr","77357"],"C104908":["Cameron Firewheel","77378"],"C104914":["Emerson Loblolly & Ari Loblolly","77304"],"C104920":["Dallas Basketflower","77357"],"C104921":["Merritt Hackberry","77301"],"C104925":["Parker Mistflower","77354"],"C104926":["Devon Persimmon & River Persimmon","77449"],"C104933":["Jesse Sabinewood","77356"],"C104935":["Blake Sabinewood & Devon Sabinewood","77449"],"C104942":["Ari Armadillo & Rowan Armadillo","77385"],"C104944":["Toby Bluebonnet","77381"],"C104947":["Gray Sabinewood","77303"],"C104951":["Val Armadillo","77381"],"C104957":["Briar Yaupon & Dakota Yaupon","77379"],"C104961":["Sage Goldenrod","77301"],"C104967":["Noel Llanofield & Emerson Llanofield","77024"],"C104974":["Harper Basketflower","77318"],"C104978":["Sawyer Hackberry","77355"],"C104984":["Skyler Dewberry","77365"],"C104987":["Riley Gayfeather","77357"],"C104990":["Shiloh Zexmenia & Lou Zexmenia","77356"],"C104995":["Sasha Persimmon","77380"],"C104996":["Corey Pricklypear & Jamie Pricklypear","77303"],"C105001":["Parker Mesquite","77385"],"C105007":["Taylor Goldenrod","77386"],"C105008":["Greer Goldenrod & Micah Goldenrod","77024"],"C105010":["Eden Llanofield & Reese Llanofield","77318"],"C105013":["Emerson Hackberry","75201"],"C105019":["River Yaupon","77339"],"C105021":["Oakes Paintbrush & Flynn Paintbrush","77365"],"C105024":["Dallas Sandburr","77386"],"C105026":["Morgan Texasstar","77365"],"C105033":["Jesse Goldenrod","77301"],"C105038":["Bailey Huisache & Briar Huisache","77303"],"C105045":["Toby Hackberry","77301"],"C105046":["Jules Mesquite","77362"],"C105052":["Hayden Sabinewood","77024"],"C105056":["Hollis Coralbean","77381"],"C105060":["Riley Mayhaw","77449"],"C105061":["Oakes Winecup & Indigo Winecup","77365"],"C105065":["Sasha Bluebonnet","77345"],"C105066":["Avery Yucca & Parker Yucca","77365"],"C105068":["Merritt Gayfeather","77449"],"C105075":["Sasha Sandburr","77303"],"C105081":["Mel Coralbean","77384"],"C105083":["Ari Texasstar","77316"],"C105090":["Kit Paintbrush","77381"],"C105093":["Val Bayouline","77357"],"C105097":["Jamie Mesquite & Dallas Mesquite","77380"],"C105101":["Drew Indigobush","77380"],"C105108":["Kit Bayouline","77345"],"C105115":["Jesse Zexmenia","77024"],"C105117":["Gray Pecanwood","77301"],"C105122":["Mel Bluestem","77365"],"C105123":["Avery Gayfeather","77356"],"C105127":["Reese Loblolly & Ellis Loblolly","77339"],"C105131":["Devon Pricklypear","77389"],"C105134":["Dakota Texasstar & Quinn Texasstar","77302"],"C105141":["Terry Huisache","77386"],"C105142":["Avery Zexmenia & Casey Zexmenia","77357"],"C105143":["Dakota Horsemint","77356"],"C105144":["Terry Horsemint","77356"],"C105145":["Greer Persimmon & Devon Persimmon","77301"],"C105146":["Lane Indigobush & Terry Indigobush","77306"],"C105150":["Lou Bluestem","77873"],"C105152":["Oakes Gayfeather","77355"],"C105155":["Merritt Yaupon","77382"],"C105161":["Reese Mayhaw","77386"],"C105163":["Ari Llanofield","77318"],"C105164":["Ember Horsemint","77362"],"C105171":["Peyton Mesquite","77384"],"C105173":["Kit Cypressgrove & Finley Cypressgrove","77345"],"C105177":["Devon Basketflower & Peyton Basketflower","77316"],"C105181":["Kai Huisache","77306"],"C105187":["Oakes Bluebonnet","77303"],"C105192":["Rowan Hackberry & Terry Hackberry","77378"],"C105195":["Marlow Switchgrass & Jody Switchgrass","77381"],"C105200":["Casey Coralbean & Flynn Coralbean","77357"],"C105202":["Arden Caliche","77385"],"C105203":["Jesse Coralbean & Remy Coralbean","77339"],"C105204":["Lane Redbud","77385"],"C105207":["Parker Firewheel","77356"],"C105214":["Emerson Basketflower","77449"],"C105219":["Marlow Yucca","75201"],"C105223":["Ellis Pecanwood & Jules Pecanwood","77379"],"C105225":["Alex Persimmon & Kendall Persimmon","77362"],"C105229":["Nico Dewberry & Val Dewberry","77316"],"C105235":["River Firewheel & Kai Firewheel","77318"],"C105241":["Hayden Lantana","77316"],"C105242":["Jody Cypressgrove","77389"],"C105249":["Kit Goldenrod","77301"],"C105256":["Morgan Yucca","77316"],"C105260":["Lou Goldenrod","77381"],"C105265":["Briar Agarita & Remy Agarita","77306"],"C105271":["Morgan Armadillo & Ember Armadillo","77380"],"C105272":["Merritt Mesquite & Indigo Mesquite","77301"],"C105274":["Robin Zexmenia","77304"],"C105275":["Drew Loblolly","77389"],"C105282":["Drew Sotol","77345"],"C105289":["Bailey Cypressgrove","77365"],"C105296":["Kit Armadillo","77386"],"C105302":["Avery Paintbrush & Bailey Paintbrush","77381"],"C105309":["Hollis Zexmenia","77449"],"C105313":["Sawyer Huisache","77355"],"C105314":["Indigo Caliche","77449"],"C105318":["Emerson Sabinewood","77385"],"C105321":["Rory Mesquite","77316"],"C105328":["Marlow Coralbean","77365"],"C105333":["Blake Goldenrod & Sawyer Goldenrod","77301"],"C105336":["Jamie Huisache & Finley Huisache","77301"],"C105338":["Remy Switchgrass & Quinn Switchgrass","77304"],"C105340":["Tatum Redbud","77382"],"C105342":["Avery Mayhaw","77449"],"C105345":["Avery Caliche","77354"],"C105350":["Frankie Huisache","77303"],"C105355":["Jamie Llanofield & Charlie Llanofield","77355"],"C105357":["Jordan Texasstar","77365"],"C105362":["Corey Firewheel & Peyton Firewheel","77449"],"C105363":["Hayden Texasstar","77381"],"C105364":["Dakota Hackberry","77449"],"C105366":["Emerson Indigobush","77389"],"C105373":["Merritt Sabinewood","77339"],"C105380":["Rowan Firewheel","77384"],"C105381":["Sage Bluebonnet","77381"],"C105383":["Mel Redbud & Harper Redbud","77354"],"C105386":["Skyler Yaupon","77318"],"C105387":["Eden Mayhaw","77385"],"C105394":["Indigo Bayouline","77301"],"C105399":["Emerson Llanofield & Kendall Llanofield","77316"],"C105400":["Dakota Goldenrod","77303"],"C105405":["Jordan Yaupon","77357"],"C105411":["Greer Pecanwood","77384"],"C105414":["Shiloh Yucca","75201"],"C105421":["Remy Bluebonnet","77302"],"C105428":["Greer Roadrunner","77365"],"C105435":["Noel Indigobush & Emerson Indigobush","77303"],"C105438":["Wren Goldenrod & Drew Goldenrod","77302"],"C105445":["Parker Yucca","75201"],"C105449":["Sasha Dewberry & Noel Dewberry","77365"],"C105450":["Rowan Persimmon","77389"],"C105456":["Jamie Paintbrush","77356"],"C105462":["Oakes Loblolly","77306"],"C105469":["Cameron Lantana","77356"],"C105475":["Reese Huisache","77357"],"C105480":["Shiloh Lantana & Jules Lantana","77318"],"C105482":["Dakota Caliche","77301"],"C105485":["Kendall Horsemint","77301"],"C105488":["Peyton Roadrunner","77378"],"C105494":["Remy Huisache","77306"],"C105500":["Morgan Sandburr & Rowan Sandburr","77303"],"C105504":["Oakes Sotol","77385"],"C105506":["Kendall Hackberry","75201"],"C105511":["Hollis Sotol & Jules Sotol","77357"],"C105518":["Peyton Basketflower & Arden Basketflower","77389"],"C105519":["Sage Persimmon & Toby Persimmon","77303"],"C105523":["Peyton Hackberry","77355"],"C105529":["Robin Goldenrod & Logan Goldenrod","77024"],"C105536":["Nico Prairieview","77303"],"C105540":["Terry Yucca","77345"],"C105545":["Avery Cypressgrove & Terry Cypressgrove","77024"],"C105551":["Lou Switchgrass & Taylor Switchgrass","77365"],"C105552":["Devon Horsemint & Val Horsemint","77339"],"C105556":["Charlie Zexmenia","77302"],"C105563":["Jesse Huisache & Dakota Huisache","77381"],"C105565":["Lou Armadillo","77357"],"C105566":["Emerson Roadrunner","77381"],"C105573":["Finley Persimmon","77380"],"C105575":["Indigo Switchgrass","77355"],"C105576":["Lou Bayouline & Rory Bayouline","77301"],"C105583":["Toby Pricklypear & Riley Pricklypear","77381"],"C105587":["Lane Roadrunner","77449"],"C105590":["Jesse Caliche","77381"],"C105592":["Tatum Bluebonnet & Sam Bluebonnet","77339"],"C105593":["Jamie Bayouline","77449"],"C105595":["Quinn Switchgrass","77355"],"C105598":["Greer Lantana & Toby Lantana","77389"],"C105600":["Jamie Hackberry & Charlie Hackberry","77355"],"C105607":["Indigo Yaupon","77385"],"C105609":["Sawyer Dewberry","77303"],"C105613":["Kendall Persimmon","77354"],"C105619":["Jules Pricklypear","77304"],"C105621":["River Agarita & Emerson Agarita","77306"],"C105626":["Jesse Lantana","77306"],"C105630":["Marlow Basketflower","77355"],"C105634":["Eden Switchgrass & Emerson Switchgrass","77304"],"C105635":["Merritt Horsemint & Rowan Horsemint","77303"],"C105638":["Merritt Bluebonnet & Kit Bluebonnet","77385"],"C105643":["Robin Sabinewood","77302"],"C105645":["Indigo Pricklypear","77355"],"C105646":["Alex Coralbean & Eden Coralbean","77302"],"C105649":["Robin Pricklypear","77356"],"C105650":["Charlie Goldenrod","77306"],"C105653":["Alex Huisache","77318"],"C105658":["Taylor Horsemint & Corey Horsemint","77384"],"C105661":["Indigo Brazosby & Lennox Brazosby","75201"],"C105666":["Ember Llanofield","77306"],"C105668":["Lou Sabinewood","75201"],"C105670":["Avery Texasstar & Shiloh Texasstar","77302"],"C105672":["Mel Pricklypear & Jules Pricklypear","77354"],"C105673":["River Mistflower & Nico Mistflower","77301"],"C105675":["Marlow Bluestem","77378"],"C105681":["Bailey Sabinewood","77385"],"C105688":["Bailey Agarita","77024"],"C105692":["Jesse Horsemint & Charlie Horsemint","77378"],"C105698":["Lane Winecup","77339"],"C105703":["Hollis Yaupon","77382"],"C105710":["Mel Sabinewood","77380"],"C105712":["Lou Paintbrush","77345"],"C105719":["Casey Bluestem","77355"],"C105720":["Noel Huisache","77301"],"C105725":["Bailey Yaupon & Rory Yaupon","77362"],"C105727":["Hollis Caliche","77382"],"C105728":["Parker Lantana & Charlie Lantana","77386"],"C105732":["Frankie Roadrunner","77301"],"C105737":["Lane Sandburr","77024"],"C105743":["Sawyer Persimmon & Quinn Persimmon","77449"],"C105745":["Harper Sabinewood","77384"],"C105747":["Hayden Persimmon","77357"],"C105749":["Finley Armadillo","77024"],"C105754":["Jules Brazosby","77365"],"C105758":["Oakes Caliche","77303"],"C105763":["Sage Coralbean & Jules Coralbean","77306"],"C105769":["Jesse Mayhaw","77382"],"C105774":["Dakota Mesquite","77389"],"C105778":["Ellis Prairieview","77380"],"C105780":["Sasha Hackberry","77357"],"C105784":["Lennox Horsemint","77386"],"C105790":["Cameron Gayfeather & Quinn Gayfeather","77365"],"C105792":["Robin Roadrunner & Sasha Roadrunner","77301"],"C105793":["Sage Sotol & Micah Sotol","77301"],"C105794":["Peyton Gayfeather & Devon Gayfeather","77380"],"C105798":["Taylor Brazosby","77379"],"C105804":["River Persimmon & Bailey Persimmon","77386"],"C105811":["Jesse Texasstar","77384"],"C105812":["Emerson Firewheel","77355"],"C105813":["Indigo Persimmon & Jordan Persimmon","77378"],"C105819":["Mel Yucca","77385"],"C105822":["Kendall Basketflower","77355"],"C105824":["Rory Redbud","77354"],"C105830":["Reese Horsemint & Ellis Horsemint","77381"],"C105836":["Dallas Gayfeather","77304"],"C105841":["Robin Bluestem","77301"],"C105843":["Ellis Mayhaw & Quinn Mayhaw","77365"],"C105845":["Rowan Armadillo & Flynn Armadillo","77301"],"C105850":["Quinn Yaupon & River Yaupon","77385"],"C105851":["Sage Hackberry","77365"],"C105855":["Indigo Roadrunner","77304"],"C105856":["Emerson Bluestem","77024"],"C105860":["Toby Caliche","77382"],"C105863":["Frankie Yucca","77386"],"C105866":["Nico Llanofield","77354"],"C105867":["Kai Prairieview & Tatum Prairieview","77354"],"C105872":["Tatum Lantana & Dallas Lantana","77024"],"C105877":["Hollis Pecanwood","77382"],"C105884":["Quinn Armadillo","77316"],"C105888":["Indigo Prairieview","77385"],"C105891":["Val Roadrunner","77304"],"C105898":["Hayden Pricklypear & Parker Pricklypear","77339"],"C105900":["Gray Texasstar","77339"],"C105902":["Jordan Gayfeather","77365"],"C105909":["Ember Bluebonnet","77357"],"C105916":["Sawyer Gayfeather","77302"],"C105920":["Charlie Lantana","77306"],"C105922":["Finley Texasstar","77355"],"C105924":["Quinn Brazosby & Tatum Brazosby","77386"],"C105931":["Skyler Huisache","77381"],"C105934":["Remy Brazosby","77302"],"C105937":["Lane Prairieview","77365"],"C105942":["Parker Mayhaw","77303"],"C105947":["Drew Horsemint","77303"],"C105952":["Terry Mayhaw","77449"],"C105959":["Alex Gayfeather","77301"],"C105961":["Dakota Dewberry","77303"],"C105964":["Reese Pecanwood & Micah Pecanwood","77303"],"C105969":["Noel Pricklypear","77386"],"C105973":["Hayden Hackberry","77339"],"C105976":["Merritt Pricklypear & Robin Pricklypear","77384"],"C105979":["Sage Llanofield","77449"],"C105981":["Lou Mistflower","77380"],"C105984":["Nico Yucca & Ember Yucca","77355"],"C105988":["Reese Brazosby","77357"],"C105989":["Mel Caliche & Reese Caliche","77385"],"C105992":["Ari Agarita & Devon Agarita","77385"],"C105993":["Riley Yucca","77316"],"C105995":["Riley Coralbean","77302"],"C105999":["Mel Bluebonnet & Frankie Bluebonnet","77385"],"C106001":["Nico Armadillo","77355"],"C106004":["Avery Redbud & Peyton Redbud","77316"],"C106005":["Jordan Loblolly","77357"],"C106009":["Riley Indigobush & Terry Indigobush","77024"],"C106011":["Sawyer Switchgrass","77354"],"C106014":["Hollis Lantana","77303"],"C106015":["Jamie Persimmon","77356"],"C106018":["Harper Sotol","77318"],"C106022":["Blake Firewheel & Bailey Firewheel","77356"],"C106023":["Greer Brazosby & Sasha Brazosby","77356"],"C106030":["Hayden Loblolly","77378"],"C106035":["Kai Basketflower","75201"],"C106041":["Shiloh Llanofield","77386"],"C106048":["Lane Bluebonnet & Kit Bluebonnet","77389"],"C106049":["Frankie Mistflower & River Mistflower","77357"],"C106052":["Marlow Agarita","77024"],"C106053":["Parker Caliche","77024"],"C106056":["Gray Roadrunner","77378"],"C106058":["Rowan Pricklypear","77385"],"C106062":["Parker Goldenrod & River Goldenrod","77356"],"C106066":["Devon Yucca","75201"],"C106073":["Arden Brazosby","77385"],"C106078":["Oakes Indigobush","77386"],"C106079":["Wren Gayfeather & Flynn Gayfeather","77389"],"C106081":["Rowan Dewberry","77357"],"C106082":["Finley Goldenrod","77385"],"C106089":["Ember Brazosby","77355"],"C106092":["Gray Hackberry","77302"],"C106095":["Indigo Loblolly & Alex Loblolly","77302"],"C106097":["Taylor Hackberry","77381"],"C106102":["Dallas Indigobush","77389"],"C106103":["Emerson Sandburr & Robin Sandburr","77389"],"C106104":["Bailey Llanofield & Toby Llanofield","77357"],"C106108":["Terry Bluestem","77389"],"C106115":["Lane Cypressgrove & Rowan Cypressgrove","77380"],"C106117":["Finley Cypressgrove","77356"],"C106120":["Jody Coralbean & Morgan Coralbean","77378"],"C106125":["Peyton Mistflower","77365"],"C106127":["Sawyer Indigobush & Bailey Indigobush","77449"],"C106128":["Mel Llanofield","77365"],"C106130":["Cameron Brazosby","77301"],"C106137":["Merritt Pecanwood","77380"],"C106143":["Sawyer Horsemint","77304"],"C106146":["Frankie Pecanwood","77302"],"C106150":["Greer Gayfeather & Frankie Gayfeather","77355"],"C106151":["Marlow Roadrunner & Dakota Roadrunner","77365"],"C106157":["Harper Roadrunner & Nico Roadrunner","77354"],"C106158":["Micah Mistflower & Finley Mistflower","77380"],"C106165":["Taylor Basketflower","77389"],"C106166":["Quinn Prairieview & Remy Prairieview","77380"],"C106170":["Kendall Gayfeather","77378"],"C106175":["Bailey Dewberry","77304"],"C106180":["Indigo Armadillo","77378"],"C106183":["Lou Caliche & Jody Caliche","77354"],"C106186":["Eden Indigobush","77354"],"C106189":["Toby Gayfeather & Hollis Gayfeather","77301"],"C106194":["Lennox Goldenrod","77386"],"C106199":["Emerson Texasstar","77381"],"C106201":["Rowan Caliche","77379"],"C106207":["Cameron Sotol & River Sotol","77365"],"C106211":["Wren Brazosby & Dallas Brazosby","77304"],"C106212":["Hollis Pricklypear","77354"],"C106215":["Jody Hackberry","77301"],"C106222":["Ellis Pricklypear","77339"],"C106223":["Kai Pricklypear & Shiloh Pricklypear","77389"],"C106224":["Wren Yucca","77345"],"C106230":["Logan Huisache","77301"],"C106232":["Alex Switchgrass & Emerson Switchgrass","77385"],"C106233":["Sam Gayfeather & Indigo Gayfeather","77385"],"C106234":["Robin Huisache & Cameron Huisache","77378"],"C106236":["Alex Hackberry","77379"],"C106237":["Flynn Prairieview","77301"],"C106243":["Bailey Loblolly & Corey Loblolly","77304"],"C106248":["Remy Sandburr","77356"],"C106253":["Jody Mayhaw & Nico Mayhaw","77384"],"C106258":["Kai Llanofield & Morgan Llanofield","77386"],"C106264":["Avery Agarita","77304"],"C106270":["Dallas Lantana & Corey Lantana","77304"],"C106276":["Micah Coralbean","77306"],"C106277":["Jordan Bluestem","77357"],"C106284":["Indigo Redbud & Sage Redbud","77378"],"C106291":["Robin Switchgrass & Shiloh Switchgrass","77304"],"C106294":["Tatum Agarita","77389"],"C106298":["Sam Lantana","77381"],"C106300":["Morgan Winecup & Quinn Winecup","77384"],"C106302":["Eden Sandburr","77378"],"C106306":["Gray Prairieview & Jody Prairieview","77356"],"C106311":["Lennox Cypressgrove","77304"],"C106318":["Noel Bluebonnet","77355"],"C106322":["Reese Hackberry & Emerson Hackberry","77389"],"C106327":["Riley Cypressgrove & Mel Cypressgrove","77302"],"C106333":["Terry Armadillo","77301"],"C106338":["Briar Dewberry","77365"],"C106342":["Shiloh Paintbrush","77384"],"C106349":["Lou Dewberry","77382"],"C106356":["Robin Dewberry","77303"],"C106358":["Kit Prairieview","77355"],"C106361":["Alex Redbud","77357"],"C106364":["Frankie Dewberry","77362"],"C106368":["Gray Lantana","77389"],"C106370":["Sasha Redbud","77365"],"C106371":["Bailey Pecanwood","77357"],"C106372":["Taylor Sotol","77386"],"C106373":["Morgan Caliche & Cameron Caliche","77389"],"C106378":["Cameron Goldenrod & Alex Goldenrod","77356"],"C106380":["Peyton Horsemint & Ari Horsemint","75201"],"C106384":["Reese Roadrunner & Bailey Roadrunner","77380"],"C106388":["Jules Winecup","77303"],"C106395":["Blake Bayouline","77306"],"C106401":["Flynn Bluebonnet","77380"],"C106405":["Logan Indigobush & Jordan Indigobush","77024"],"C106407":["Parker Sandburr & Dallas Sandburr","77381"],"C106413":["Lane Loblolly","77380"],"C106419":["Hayden Caliche & Marlow Caliche","77345"],"C106422":["Sage Basketflower","77354"],"C106428":["Frankie Bluestem","77354"],"C106433":["Jamie Yaupon","77339"],"C106437":["Toby Bayouline","75201"],"C106439":["Taylor Sandburr","77386"],"C106441":["Dallas Zexmenia","77382"],"C106442":["Charlie Llanofield","77385"],"C106445":["Morgan Gayfeather","77365"],"C106451":["Kit Basketflower","77378"],"C106457":["Greer Mistflower","77378"],"C106459":["Sam Horsemint & Reese Horsemint","77304"],"C106466":["Bailey Winecup & Finley Winecup","77385"],"C106473":["Nico Paintbrush & Harper Paintbrush","77381"],"C106476":["Avery Switchgrass & Rory Switchgrass","77384"],"C106479":["Hayden Armadillo","77381"],"C106485":["Jesse Brazosby","77365"],"C106486":["Peyton Zexmenia","77384"],"C106489":["Nico Cypressgrove","77380"],"C106492":["Blake Bluestem","77356"],"C106495":["Bailey Lantana","77362"],"C106499":["Hollis Yucca","77304"],"C106501":["Kit Lantana","77302"],"C106504":["Robin Agarita","77378"],"C106510":["Jamie Mayhaw","77381"],"C106514":["Jordan Persimmon & Hollis Persimmon","77380"],"C106516":["Sam Brazosby & Briar Brazosby","77365"],"C106520":["Indigo Bluestem & Arden Bluestem","77357"],"C106524":["Ellis Sotol","77355"],"C106531":["Avery Dewberry & Kendall Dewberry","77355"],"C106533":["Rory Coralbean","77389"],"C106537":["Drew Firewheel & Peyton Firewheel","77316"],"C106540":["Remy Horsemint","77385"],"C106546":["Briar Cypressgrove & Parker Cypressgrove","77365"],"C106551":["Dakota Paintbrush","77316"],"C106552":["Frankie Mesquite","77306"],"C106557":["Eden Armadillo & Charlie Armadillo","77384"],"C106561":["Toby Mayhaw & Frankie Mayhaw","77357"],"C106565":["Corey Gayfeather & Sam Gayfeather","77365"],"C106568":["Reese Agarita & Mel Agarita","77381"],"C106569":["Corey Horsemint & Val Horsemint","77304"],"C106570":["Lennox Llanofield","77304"],"C106575":["Arden Hackberry","77357"],"C106577":["Arden Pricklypear & Tatum Pricklypear","77339"],"C106579":["Peyton Coralbean & Jody Coralbean","77386"],"C106585":["Kendall Indigobush","77381"],"C106591":["Peyton Sabinewood","77356"],"C106594":["Greer Pricklypear","77378"],"C106596":["Ember Pricklypear","77303"],"C106600":["Kai Indigobush & Kendall Indigobush","77378"],"C106606":["Lou Indigobush & Devon Indigobush","77301"],"C106607":["Parker Bayouline & Tatum Bayouline","77365"],"C106613":["Indigo Sotol & Indigo Sotol","77365"],"C106616":["Rory Indigobush & Wren Indigobush","77362"],"C106620":["Finley Coralbean & Dallas Coralbean","77378"],"C106621":["Sam Bayouline","77357"],"C106626":["Remy Pricklypear","77384"],"C106632":["Reese Llanofield","77354"],"C106637":["Remy Bayouline & Jules Bayouline","77378"],"C106638":["Micah Bluebonnet & Wren Bluebonnet","77302"],"C106641":["Marlow Gayfeather","77339"],"C106643":["Avery Bayouline & Mel Bayouline","77316"],"C106647":["Casey Mayhaw","77302"],"C106654":["Devon Sandburr","77357"],"C106656":["Eden Huisache","77386"],"C106657":["Jules Bluebonnet","77378"],"C106659":["Taylor Persimmon & Peyton Persimmon","77380"],"C106661":["Skyler Indigobush & Dakota Indigobush","77339"],"C106663":["Val Texasstar","77362"],"C106667":["Taylor Pricklypear & Jesse Pricklypear","77339"],"C106673":["Ember Paintbrush","77449"],"C106675":["Oakes Persimmon","77303"],"C106681":["Drew Mayhaw","77357"],"C106684":["Devon Coralbean & Bailey Coralbean","77024"],"C106686":["Greer Mesquite & Logan Mesquite","77362"],"C106692":["Ellis Firewheel","77357"],"C106697":["Ember Winecup","77301"],"C106702":["Mel Zexmenia","77380"],"C106709":["Corey Lantana & Jamie Lantana","77318"],"C106712":["Skyler Persimmon & Rory Persimmon","77306"],"C106714":["Dallas Yaupon","75201"],"C106721":["Casey Dewberry & Cameron Dewberry","77379"],"C106722":["Skyler Pricklypear","77356"],"C106725":["Cameron Winecup","77385"],"C106726":["Oakes Basketflower","77339"],"C106730":["Skyler Agarita","77355"],"C106732":["Emerson Coralbean & Sam Coralbean","77306"],"C106733":["Dakota Pecanwood","77301"],"C106734":["Casey Sandburr","77024"],"C106740":["Toby Indigobush","77303"],"C106745":["Arden Indigobush & Lane Indigobush","77355"],"C106749":["Morgan Dewberry","77389"],"C106753":["Ellis Goldenrod","77381"],"C106755":["Eden Goldenrod","77365"],"C106757":["Gray Bluestem & Jody Bluestem","77355"],"C106763":["Briar Llanofield","77356"],"C106765":["Dakota Lantana","77449"],"C106771":["Quinn Coralbean","77381"],"C106772":["Jordan Winecup & Nico Winecup","77384"],"C106774":["Marlow Goldenrod","77386"],"C106777":["Logan Bluebonnet & Corey Bluebonnet","77303"],"C106784":["Tatum Mistflower","77365"],"C106791":["Kit Coralbean & Rory Coralbean","77357"],"C106798":["Marlow Sabinewood","77303"],"C106804":["Quinn Dewberry & Casey Dewberry","77355"],"C106809":["Emerson Lantana","77386"],"C106812":["Drew Bayouline & Casey Bayouline","75201"],"C106813":["Harper Huisache","77356"],"C106814":["Indigo Mesquite","77303"],"C106820":["Skyler Bluestem & Corey Bluestem","77316"],"C106823":["Corey Zexmenia & Sawyer Zexmenia","77303"],"C106830":["Corey Brazosby & Dallas Brazosby","77380"],"C106835":["Dakota Persimmon","77384"],"C106839":["Shiloh Horsemint & Sam Horsemint","77316"],"C106844":["Toby Basketflower","77345"],"C106845":["Devon Loblolly","75201"],"C106847":["Quinn Mayhaw","77318"],"C106854":["Quinn Llanofield","77378"],"C106859":["Flynn Armadillo","77449"],"C106866":["Jordan Firewheel","77316"],"C106868":["Logan Horsemint","77378"],"C106871":["Peyton Yucca","77301"],"C106877":["Kendall Roadrunner","77384"],"C106879":["Terry Lantana & Rory Lantana","77356"],"C106883":["Remy Cypressgrove","77301"],"C106885":["Wren Hackberry","77355"],"C106891":["Jordan Sabinewood & Corey Sabinewood","77301"],"C106898":["Frankie Zexmenia","75201"],"C106900":["Ellis Indigobush & Indigo Indigobush","77345"],"C106901":["Parker Brazosby","77357"],"C106903":["Devon Mayhaw & Rory Mayhaw","77316"],"C106905":["Terry Switchgrass","77304"],"C106910":["Devon Paintbrush","77301"],"C106913":["Corey Mistflower & Val Mistflower","77378"],"C106918":["Skyler Bluebonnet & Frankie Bluebonnet","77357"],"C106920":["Blake Texasstar & Kai Texasstar","77381"],"C106926":["Ari Pecanwood","77449"],"C106933":["Reese Paintbrush","77339"],"C106936":["Toby Switchgrass","77362"],"C106938":["Emerson Brazosby","77380"],"C106942":["Hollis Brazosby","77357"],"C106943":["Indigo Mayhaw & Sam Mayhaw","77385"],"C106950":["Jesse Pecanwood & Finley Pecanwood","77365"],"C106955":["Morgan Mayhaw","77306"],"C106962":["Flynn Basketflower & Casey Basketflower","77381"],"C106969":["Greer Yaupon","77365"],"C106974":["Jordan Hackberry","77306"],"C106981":["Lou Gayfeather","77356"],"C106985":["Indigo Llanofield & Rowan Llanofield","77385"],"C106992":["Lane Switchgrass & Kendall Switchgrass","77306"],"C106999":["Terry Caliche","77357"],"C107000":["Skyler Pecanwood & Bailey Pecanwood","77357"],"C107004":["Casey Llanofield","77386"],"C107011":["Jules Hackberry","77354"],"C107014":["Wren Winecup & Frankie Winecup","77301"],"C107017":["Sawyer Goldenrod & Val Goldenrod","77389"],"C107024":["Ellis Persimmon","77449"],"C107029":["Micah Pricklypear","77304"],"C107035":["Merritt Mistflower","77365"],"C107037":["Tatum Persimmon & Tatum Persimmon","77365"],"C107042":["Oakes Mesquite","77357"],"C107049":["Rowan Sotol & Remy Sotol","77365"],"C107056":["Arden Armadillo & Briar Armadillo","75201"],"C107061":["Kai Switchgrass","77389"],"C107062":["Logan Mistflower & Parker Mistflower","77339"],"C107069":["Harper Loblolly","77345"],"C107075":["Casey Zexmenia","77339"],"C107077":["Hayden Mayhaw","77356"],"C107081":["Greer Bluebonnet","77355"],"C107084":["Flynn Roadrunner & Mel Roadrunner","77302"],"C107091":["Merritt Switchgrass","77301"],"C107097":["Jules Firewheel","77304"],"C107104":["Kit Winecup & Jesse Winecup","77306"],"C107109":["Hollis Persimmon","77381"],"C107110":["River Mesquite","77365"],"C107116":["Eden Texasstar","77306"],"C107121":["Charlie Paintbrush","77345"],"C107122":["Drew Dewberry","77381"],"C107123":["Devon Bluestem","77354"],"C107130":["Rory Gayfeather","77303"],"C107136":["Rowan Switchgrass & Indigo Switchgrass","77345"],"C107138":["Lou Persimmon & Terry Persimmon","77304"],"C107145":["Jamie Sandburr & Dallas Sandburr","77357"],"C107146":["Lane Gayfeather","77356"],"C107150":["Wren Lantana & Logan Lantana","77386"],"C107151":["Corey Paintbrush & Rory Paintbrush","77316"],"C107152":["Cameron Hackberry & Marlow Hackberry","77389"],"C107159":["Jamie Indigobush & River Indigobush","77306"],"C107165":["Alex Goldenrod","77386"],"C107166":["Gray Coralbean","77345"],"C107172":["Micah Roadrunner","77378"],"C107173":["Bailey Mesquite","77384"],"C107180":["Riley Winecup","77024"],"C107187":["Logan Yaupon","77380"],"C107193":["Quinn Agarita & Quinn Agarita","77386"],"C107198":["Kai Mayhaw & Briar Mayhaw","77379"],"C107204":["Riley Persimmon","77355"],"C107205":["Harper Caliche & Robin Caliche","77301"],"C107212":["Riley Pecanwood","77302"],"C107213":["Morgan Coralbean","77384"],"C107219":["Shiloh Sotol","77339"],"C107222":["Ellis Loblolly & Rowan Loblolly","77302"],"C107229":["Blake Hackberry","77306"],"C107230":["Local business 001","77318"],"C107234":["Local business 002","77386"],"C107236":["Local business 003","77386"],"C107243":["Local business 004","77345"],"C107245":["Local business 005","77386"],"C107250":["Local business 006","77318"],"C107256":["Local business 007","77306"],"C107257":["Local business 008","77355"],"C107261":["Local business 009","77357"],"C107267":["Local business 010","77389"],"C107268":["Local business 011","77362"],"C107269":["Local business 012","77449"],"C107274":["Local business 013","77301"],"C107280":["Local business 014","77304"],"C107282":["Local business 015","77384"],"C107286":["Local business 016","77379"],"C107290":["Local business 017","77362"],"C107296":["Local business 018","77316"],"C107298":["Local business 019","77316"],"C107302":["Local business 020","77365"],"C107305":["Local business 021","77386"],"C107312":["Local business 022","77303"],"C107315":["Local business 023","77379"],"C107316":["Local business 024","77379"],"C107317":["Local business 025","77355"],"C107320":["Local business 026","77386"],"C107321":["Local business 027","77318"],"C107323":["Local business 028","77354"],"C107328":["Local business 029","77389"],"C107334":["Local business 030","77301"],"C107338":["Local business 031","77386"],"C107340":["Local business 032","77389"],"C107344":["Local business 033","77357"],"C107347":["Local business 034","77362"],"C107348":["Local business 035","77306"],"C107353":["Local business 036","77357"],"C107359":["Local business 037","77306"],"C107360":["Local business 038","77355"],"C107363":["Local business 039","77354"],"C107365":["Local business 040","77873"],"C107370":["Local business 041","77316"],"C107375":["Local business 042","77365"],"C107376":["Local business 043","77357"],"C107380":["Local business 044","77306"],"C107384":["Local business 045","77301"],"C107388":["Local business 046","77339"],"C107392":["Local business 047","77301"],"C107398":["Local business 048","77381"],"C107399":["Local business 049","77389"],"C107401":["Local business 050","77365"],"C107406":["Local business 051","77304"],"C107412":["Local business 052","77354"],"C107415":["Local business 053","77302"],"C107418":["Local business 054","77362"],"C107424":["Local business 055","77357"],"C107427":["Family foundation 01","77357"],"C107433":["Family foundation 02","77301"],"C107437":["Family foundation 03","77301"],"C107443":["Family foundation 04","77385"],"C107448":["Family foundation 05","77316"],"C107451":["Family foundation 06","77301"],"C107456":["Family foundation 07","77362"],"C107461":["Family foundation 08","77303"],"C107468":["Family foundation 09","77386"],"C107471":["Congregation or club 01","77306"],"C107477":["Congregation or club 02","77355"],"C107483":["Congregation or club 03","77301"],"C107485":["Congregation or club 04","77306"],"C107487":["Congregation or club 05","77303"],"C107493":["Congregation or club 06","77378"],"C107494":["Congregation or club 07","77385"],"C107500":["Congregation or club 08","77302"],"C107502":["Congregation or club 09","77381"],"C107507":["Congregation or club 10","77345"],"C107513":["Congregation or club 11","77356"],"C107516":["Congregation or club 12","77380"],"C107517":["Congregation or club 13","75201"],"C107518":["Congregation or club 14","77303"],"C107524":["Congregation or club 15","77304"],"C107525":["Congregation or club 16","77302"],"C107531":["Congregation or club 17","77378"],"C107533":["Congregation or club 18","77357"],"C107536":["Congregation or club 19","77355"],"C107542":["Congregation or club 20","77301"],"C107549":["Congregation or club 21","77365"],"C107555":["Congregation or club 22","77316"],"C107560":["Congregation or club 23","77357"],"C107563":["Congregation or club 24","77389"],"C107569":["Congregation or club 25","77381"],"C107573":["Oakes Lantana","77386"],"C107578":["Drew Llanofield & Robin Llanofield","77306"],"C107582":["Harper Texasstar","77304"],"C107585":["Finley Horsemint","77024"],"C107588":["Flynn Pecanwood & Avery Pecanwood","77303"],"C107595":["Devon Bluebonnet","77318"],"C107596":["Quinn Hackberry","77302"],"C107597":["Micah Indigobush & Val Indigobush","77303"],"C107601":["Devon Roadrunner","75201"],"C107606":["Corey Yucca","77381"],"C107610":["Wren Armadillo & Jordan Armadillo","77302"],"C107612":["Rowan Agarita","77385"],"C107618":["Jordan Bayouline","77356"],"C107620":["Sam Indigobush","77379"],"C107625":["Merritt Redbud & River Redbud","77386"],"C107629":["Kai Mistflower & Remy Mistflower","77357"],"C107632":["Corey Bluestem","77357"],"C107635":["Lane Coralbean","77301"],"C107640":["Remy Zexmenia","77306"],"C107642":["Rory Winecup","77386"],"C107644":["Taylor Bluebonnet & Val Bluebonnet","77303"],"C107647":["Greer Zexmenia","77384"],"C107648":["Briar Switchgrass","77303"],"C107654":["Ellis Winecup","77345"],"C107655":["Dallas Sabinewood & Robin Sabinewood","77302"],"C107662":["Merritt Goldenrod & Flynn Goldenrod","77389"],"C107668":["Sam Zexmenia & Hayden Zexmenia","77357"],"C107675":["Ari Hackberry","77303"],"C107678":["Wren Persimmon & Lennox Persimmon","77379"],"C107679":["Nico Winecup","77365"],"C107681":["Kendall Yaupon","77345"],"C107683":["Terry Texasstar & Reese Texasstar","77303"],"C107685":["Robin Basketflower","77345"],"C107690":["Bailey Texasstar & Taylor Texasstar","77365"],"C107692":["Finley Firewheel","77318"],"C107698":["Robin Sandburr & Hollis Sandburr","77303"],"C107699":["Tatum Pecanwood","77365"],"C107706":["Hayden Pecanwood & Taylor Pecanwood","77301"],"C107710":["Toby Firewheel & Logan Firewheel","77382"],"C107714":["Briar Yucca","77301"]};
 let LOADED={};  // from exports picked in this browser session
-const person = id => LOADED[id] || (window.DONOR_PII||{})[id] || {};
-const namesFrom = rows => Object.fromEntries(rows.filter(r=>r.display_name).map(r=>[r.constituent_id,{name:r.display_name,zip:r.zip||""}]));
-/* Drafts arrive with a placeholder where the name goes. It is filled in on screen. */
-const fill = (text,id) => person(id).name ? text.replace(/\[Name(?: from Raiser's Edge)?\]/g, ()=>person(id).name) : text;
+const person = id => LOADED[id] || {};
+function namesFrom(rows,sample){
+  return Object.fromEntries(rows.map(r=>{
+    const demo=sample?sampleNames[r.constituent_id]:null;
+    const name=(r.display_name||demo?.[0]||r.name||[r.first_name,r.last_name].filter(Boolean).join(" ")).trim();
+    const greeting=r.first_name?.trim()||(r.constituent_type==="Individual"?name.split(/\s+/)[0]:name);
+    return [r.constituent_id,{name,greeting,zip:r.zip||demo?.[1]||"",email:r.email?.trim(),phone:r.phone?.trim()}];
+  }));
+}
+function fill(text,id){
+  const token=/\[Name(?: from Raiser's Edge)?\]/gi, name=person(id).greeting;
+  if(name) return text.replace(token,()=>name);
+  return text.replace(/^(?:Dear|Hi|Hello)\s+\[Name(?: from Raiser's Edge)?\][,!]?/i,"Hello,").replace(token,"");
+}
 function rank(cons, gifts, contacts, rows=null){
   cons = stripNames(cons);
   const latest = gifts.reduce((m,g)=>g.gift_date>m?g.gift_date:m,"");
@@ -4797,7 +4825,7 @@ function rank(cons, gifts, contacts, rows=null){
   const used = new Set(), out = [];
   const ok = c => c.do_not_solicit==="no" && (c.has_email==="yes" || c.has_phone==="yes") && !recent.has(c.constituent_id);
   function add(list, bucket, action, cap, reason){ let n=0; for(const x of list){ if(n>=cap) break; const id=x.constituent_id; if(used.has(id)) continue; used.add(id);
-      const c = cons.find(k=>k.constituent_id===id); out.push({id,bucket,action,reason:reason(x),owner:c.assigned_to||"Donor Relations",c}); n++; } }
+      const c = cons.find(k=>k.constituent_id===id); out.push({id,bucket,action,reason:reason(x),owner:c.assigned_to?.trim()||"Alicia",c}); n++; } }
   add(cons.filter(c=>c.monthly_status==="Card failed"&&ok(c)).sort((a,b)=>b.monthly_amount-a.monthly_amount),
       "Card failed","Email, then call to update card",5, c=>`${money(c.monthly_amount)}/month gift stopped: card failed`);
   const lap = cons.filter(c=>c.gave_fy26==="yes"&&c.gave_fy27_so_far==="no"&&ok(c)).map(c=>{ const f=fy26(c.constituent_id);
@@ -4822,7 +4850,7 @@ function rank(cons, gifts, contacts, rows=null){
       eligible.delete(id);
       out.push({id,c,bucket,reason:rec.reason,
         evidence:Array.isArray(rec.evidence)?rec.evidence.filter(x=>typeof x==="string"):[],
-        owner:c.assigned_to||"Donor Relations",
+        owner:c.assigned_to?.trim()||"Alicia",
         action:rec.reasonCode==="verify_payment"?"review":rec.action});
     }
   }
@@ -4836,7 +4864,7 @@ function rank(cons, gifts, contacts, rows=null){
     for(const j of Object.values(JEV).filter(j=>!j.held_because).sort((a,b)=>a.overall_rank-b.overall_rank)){
       const c=eligible.get(j.constituent_id), kind=c&&category(c);
       if(!kind) continue;
-      out.push({id:c.constituent_id,c,bucket:kind[0],reason:kind[1],owner:c.assigned_to||"Donor Relations",
+      out.push({id:c.constituent_id,c,bucket:kind[0],reason:kind[1],owner:c.assigned_to?.trim()||"Alicia",
         action:["phone","visit"].includes(j.channel)?"call":"email", jev:j});
       if(out.length===20) break;
     }
@@ -4853,7 +4881,7 @@ function rank(cons, gifts, contacts, rows=null){
     if(r.bucket==="Lapsed") facts.push(money(r.fy26Total)+" given in FY26");
     if(r.bucket==="Card failed" && +r.c.monthly_amount>0) facts.push(money(r.c.monthly_amount)+" monthly gift");
     if(r.gifts.length) facts.push("Latest gift "+money(r.gifts[0].amount)+" on "+fmtDate(r.gifts[0].date));
-    r.facts=[...new Set([...facts,...(r.evidence||[])])].join(" · ");
+    r.facts=[...new Set([...facts,...(r.evidence||[]).map(x=>x.replace(/^Jev priority:/,"Priority:"))])].join(" · ");
     r.type=r.c.constituent_type; r.lifetime=+r.c.lifetime_giving_since_2024; r.has_email=r.c.has_email; r.has_phone=r.c.has_phone; r.monthly=+r.c.monthly_amount||0; r.do_not_solicit=r.c.do_not_solicit; r.asOf=latest; r.firstGiftDate=r.c.first_gift_date; delete r.c; });
   const from = new Date(D(latest).getTime()-4*864e5).toISOString().slice(0,10);
   const recentGifts = gifts.filter(g=>g.gift_date>=from);
@@ -4869,6 +4897,8 @@ const BUCKETS = {"Card failed":["#c0392b","#fbe9e7"],"Lapsed":["#1f618d","#e6f0f
 const pill = b => `<span class="pill" style="background:${BUCKETS[b][1]};color:${BUCKETS[b][0]}">${b}</span>`;
 function draft(r, b, tone){
   const g=r.gifts[0], a=g?money(g.amount):"", sig="\n\nWarmly,\nAlicia\nDonor Relations, Montgomery County Food Bank";
+  if(r.action==="review") return {subject:"Checking in about your monthly gift",
+    body:"Hi [Name],\n\nThank you for being a monthly donor. I wanted to check in and see if you have any questions about your monthly gift. If everything looks right, there’s nothing you need to do. Please don’t send payment details by email."+sig};
   const W={
    "Card failed":["A quick note about your monthly gift",`Hi [Name from Raiser's Edge],\n\nThank you for being a monthly donor. Your ${money(r.monthly)} a month shows up on our shelves every single month.\n\nWe noticed a possible issue with your monthly gift. Please contact the food bank through our usual channels if you need help reviewing it. Please don’t send payment details by email.`],
    "Lapsed":["We've missed you this season",`Hi [Name from Raiser's Edge],\n\nYour support last year meant so much to the families we serve, and I wanted to reach out personally as December gets busy here.\n\nDemand this month is the highest we've seen. If you're able to give again this season, it goes straight to meals for neighbors in Montgomery County. Either way, thank you for all you've already done. I'd love to say hello by phone too.`],
@@ -4884,6 +4914,7 @@ function draft(r, b, tone){
 function escaped(text){ const el=document.createElement("span"); el.textContent=text; return el.innerHTML; }
 function callNotes(r,b){
   const lc=r.contacts[0];
+  if(r.action==="review") return ["Thank them for their ongoing support.", "Ask whether they have questions about their monthly gift. Avoid assuming a payment failed.", "Offer help through the food bank’s usual process."];
   return ["Open with thanks. Reason for the call: "+r.reason+".",
     lc? `Last contact: ${lc.type} on ${fmtDate(lc.date)} (${lc.outcome}).` : "No contact logged before. This is a first touch.",
     {"Card failed":"Offer help through the food bank’s normal secure process.","Lapsed":"Share December's need. Ask if they'd give again this season.","New donor":"Welcome them. Ask what made them give. Offer a tour.","Volunteer + donor":"Thank them for time and money. Offer a January tour date."}[b],
@@ -4909,7 +4940,7 @@ function brief(){
     <p class="sub">Here's what changed while you were out (${short(SINCE.from)} to ${short(SINCE.to)}), and this week's ${WEEK.length} donors, picked from ${SINCE.donors.toLocaleString()} records.</p>
     <div class="stats">
       <div class="stat"><b>${SINCE.gifts}</b><span>new gifts since you left · ${money(SINCE.amount)}</span></div>
-      <div class="stat alert"><b>${SINCE.cards}</b><span>monthly cards failed. Start here, it's money leaking every month</span></div>
+      <div class="stat alert"><b>${SINCE.cards}</b><span>monthly gifts to check</span></div>
       <div class="stat alert"><b>${WEEK.length-touched()}</b><span>tasks still to review</span></div>
       <div class="stat"><b>${money(SINCE.pool.lapsedTotal)}</b><span>given last year by ${SINCE.pool.lapsed} donors who haven't given yet this year</span></div>
     </div>
@@ -4918,9 +4949,7 @@ function brief(){
       return `<div class="day"><h3>${dayName[d]} · ${rs.length} donors</h3><div class="mix">${Object.entries(mix).map(([b,n])=>`${pill(b)}<span class="meta">×${n}</span>`).join(" ")}</div>
         <div class="bar8"><i style="width:${dn/(rs.length||1)*100}%"></i></div><span class="meta">${dn} of ${rs.length} done</span>
         <button class="btn ${d==="Tue"?"red":""}" ${rs.length?"":"disabled"} onclick="startDay('${d}')">${dn===rs.length?"Review":"Start "+dayName[d]} →</button></div>`; }).join("")}</div>
-    ${JEV?`<div class="load"><span style="font-size:28px">🧭</span><p><b>Prioritized by ${useJev()?"Jev":"the team ranking"}.</b> ${useJev()?"Saved Jev results order the eligible donors and suggest how to contact each one. Jev received giving history, never names or ZIPs.":"Ranking API when hosted, local rules offline."}</p>
-      <div class="seg" style="margin:0"><button class="${ENGINE==='jev'?'on':''}" onclick="setEngine('jev')">Saved Jev results</button><button class="${ENGINE==='rules'?'on':''}" onclick="setEngine('rules')">Team ranking</button></div></div>`:""}
-    <div class="load"><span style="font-size:28px">📥</span><p><b>Using this week's Raiser's Edge exports.</b> To refresh, drop in the donors, gifts and contact-log CSVs. Optionally include appeals. Use synthetic data only. Hosted ranking receives donor IDs, profile signals and histories without donor names or ZIPs. The status service receives a list key, donor ID, status and outcome. Drafts use anonymous signals. Names are filled in on this screen only.</p>
+    <div class="load"><p><b>Refresh your list</b><br>Choose donors, gifts and contact history from Raiser's Edge. Appeals are optional. Use sample data for this demo. Names and contact details stay on this computer.</p>
       <button class="btn" onclick="$('files').click()">Load new exports</button><button class="btn sm" onclick="useSample()">Reset to sample</button></div>`;
 }
 function startDay(d){ cur = WEEK.findIndex(r=>r.day===d && STATE[r.id].status==="To do"); if(cur<0) cur=WEEK.findIndex(r=>r.day===d); mode=preferredMode(); view("work"); }
@@ -4930,7 +4959,7 @@ function list(){
   ["Tue","Wed","Thu"].forEach(d=>{ h+=`<div class="dayh">${{Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday"}[d]}</div>`;
     WEEK.forEach((r,i)=>{ if(r.day!==d) return; const s=STATE[r.id];
       h+=`<div class="item ${i===cur?'on':''}" onclick="cur=${i};mode=preferredMode();work()"><span class="dot" style="background:${BUCKETS[s.bucket][0]}"></span>
-        <div><span class="mono ${s.status==='To do'?'':'done'}">${r.id}</span><small>${escaped(person(r.id).name||"")}</small><small>${r.jev?CHANNEL[r.jev.channel]+" · ":""}${s.bucket} · ${s.status}</small></div>${s.status!=="To do"?'<span class="ck">✓</span>':''}</div>`; }); });
+        <div><span class="mono ${s.status==='To do'?'':'done'}">${escaped(person(r.id).name||r.id)}</span><small>${person(r.id).name?escaped(r.id):""}</small><small>${r.jev?CHANNEL[r.jev.channel]+" · ":""}${s.bucket} · ${s.status}</small></div>${s.status!=="To do"?'<span class="ck">✓</span>':''}</div>`; }); });
   $("list").innerHTML = h; const on=$("list").querySelector(".on"); on&&on.scrollIntoView({block:"nearest"});
 }
 function work(){
@@ -4940,28 +4969,29 @@ function work(){
   const r=WEEK[cur], s=STATE[r.id], b=s.bucket, d=draft(r,b,s.tone);
   if(r.has_email!=="yes") mode="call";
   if(r.has_phone!=="yes") mode="email";
-  if(r.action==="review") mode="review";
+
   const tl=(a,f)=>a.length?a.map(f).join(""):`<div class="ev"><b>Nothing logged</b>First touch</div>`;
   const lc=r.contacts[0], lg=r.gifts[0];
   $("main").innerHTML = `
    <div class="card">
-    <div class="top"><h2>${escaped(person(r.id).name||r.id)}</h2><span class="mono">${r.id}</span>${pill(b)}<span class="meta">${r.day} · ${cur+1} of ${WEEK.length} · owner ${r.owner}</span></div>
+    <div class="top"><h2>${escaped(person(r.id).name||"Donor")}</h2><span class="mono">${escaped(r.id)}</span>${pill(b)}<span class="meta">${r.day} · ${cur+1} of ${WEEK.length} · owner ${escaped(r.owner)}</span></div>
     <div class="why">${escaped(r.reason)}
       ${r.facts?('<div class="meta" style="margin-top:5px">'+escaped(r.facts)+'</div>'):""}
     </div>
-    <div class="meta">${r.type} · ${money(r.lifetime)} given since 2024 · email on file: ${r.has_email} · phone: ${r.has_phone} · ${person(r.id).name ? "ZIP "+escaped(person(r.id).zip||"not on file") : "look up "+r.id+" in Raiser's Edge for the name"}</div>
-    ${r.jev?`<div class="jev"><b>Jev suggests: ${CHANNEL[r.jev.channel]}</b> · priority ${Math.round(r.jev.priority)}/100 · channel confidence ${Math.round(r.jev.confidence*100)}%${r.jev.confidence<0.6?" (low, use your judgment)":""}${["visit","letter"].includes(r.jev.channel)?" · log it as a call or email":""}<br>Facts on record: ${escaped(r.jev.facts||"none")}<div class="meta">Jev gives no reasons. These facts come from the donor's records.</div></div>`:""}
+    <div class="meta">${r.type} · ${money(r.lifetime)} given since 2024 · email: ${escaped(person(r.id).email||(r.has_email==="yes"?"on file":"none"))} · phone: ${escaped(person(r.id).phone||(r.has_phone==="yes"?"on file":"none"))} · ${person(r.id).name ? "ZIP "+escaped(person(r.id).zip||"not on file") : "look up "+r.id+" in Raiser's Edge for the name"}</div>
+    ${r.jev?`<div class="jev"><b>Suggested contact: ${CHANNEL[r.jev.channel]}</b> · priority ${Math.round(r.jev.priority)}/100 · channel confidence ${Math.round(r.jev.confidence*100)}%${r.jev.confidence<0.6?" (low, use your judgment)":""}${["visit","letter"].includes(r.jev.channel)?" · log it as a call or email":""}<br>Facts on record: ${escaped(r.jev.facts||"none")}<div class="meta">Based on giving and contact history.</div></div>`:""}
     <div class="cols">
       <div class="tl"><h4>Latest gifts</h4>${tl(r.gifts,g=>`<div class="ev" style="border-color:#1e8449"><b>${money(g.amount)} · ${fmtDate(g.date)}</b>${g.method} · ${g.appeal}</div>`)}</div>
       <div class="tl"><h4>Last contacts</h4>${tl(r.contacts,c=>`<div class="ev" style="border-color:#1f618d"><b>${c.type} · ${fmtDate(c.date)}</b>${c.by} · ${c.outcome}</div>`)}</div>
     </div>
-    <div class="trust">🔎 <b>Why you can trust this:</b> ${lc?`last touched ${fmtDate(lc.date)} by ${lc.by}`:"no one has contacted this donor yet"}${lg?`, latest gift ${money(lg.amount)} on ${fmtDate(lg.date)}`:""}. Nobody else has reached out in the last 30 days.</div>
-    ${mode==="review" ? `<p class="meta">Outreach on hold pending payment review.</p>` : `<div class="seg"><button ${r.has_email==="yes"?"":"disabled"} class="${mode==='email'?'on':''}" onclick="mode='email';work()">✉️ Email</button><button ${r.has_phone==="yes"?"":"disabled"} class="${mode==='call'?'on':''}" onclick="mode='call';work()">📞 Call</button></div>`}
-    ${mode==="review"?"":mode==="email"?`
+    <div class="trust">🔎 <b>Why you can trust this:</b> ${lc?`last touched ${fmtDate(lc.date)} by ${lc.by}`:"no previous contact recorded"}${lg?`, latest gift ${money(lg.amount)} on ${fmtDate(lg.date)}`:""}. No outreach recorded in the last 30 days.</div>
+    <div class="seg"><button ${r.has_email==="yes"?"":"disabled"} class="${mode==='email'?'on':''}" onclick="mode='email';work()">✉️ Email</button><button ${r.has_phone==="yes"?"":"disabled"} class="${mode==='call'?'on':''}" onclick="mode='call';work()">📞 Call</button></div>
+    ${mode==="email"?`
       <div class="acts">
-        <span id="draftSource" class="ai">Local template</span>
-        <button class="btn sm" onclick="generateDraft(this)">Generate draft</button>
-        <button class="btn sm" onclick="changeTone()">Make it ${s.tone==='warm'?'shorter':'warmer'}</button>
+        <span id="draftSource" class="ai">Suggested draft</span>
+        ${r.action==="review"?'': '<button class="btn sm" onclick="generateDraft(this)">Generate draft</button>'}
+        <button class="btn sm" onclick="shortenDraft()">Make it shorter</button>
+        ${s.beforeShorten?'<button class="btn sm" onclick="undoShorten()">Undo shortening</button>':""}
       </div>
       <input type="text" id="subj" aria-label="Subject" style="margin:6px 0 8px"><textarea id="body" aria-label="Email body"></textarea>
       <div class="acts" id="composeProviders" hidden>
@@ -4987,9 +5017,9 @@ function work(){
     const current=s.draft||d;
     $("subj").value=fill(current.subject,r.id);
     $("body").value=fill(current.body,r.id);
-    $("draftSource").textContent=current.source||"Local template";
+    $("draftSource").textContent=current.source||"Suggested draft";
     $("subj").oninput=$("body").oninput=()=>{
-      s.draft={subject:$("subj").value,body:$("body").value,source:"Edited locally"};
+      s.draft={subject:$("subj").value,body:$("body").value,source:"Edited"};
       $("draftSource").textContent=s.draft.source;
     };
   }
@@ -4997,7 +5027,7 @@ function work(){
 function preferredMode(){ return WEEK[cur]?.action==="call"?"call":"email"; }
 function move(n){ cur=Math.max(0,Math.min(WEEK.length-1,cur+n)); mode=preferredMode(); work(); }
 let listRoot="", saving=false, restoring=false;
-const syncLabel="Weekly list connected · Draft edits stay in this tab";
+const syncLabel="Progress saves automatically · Draft edits stay in this tab";
 const localOnly="Offline · Changes last until reload";
 function applyStatus(change){
   const state=STATE[change.constituentId];
@@ -5058,7 +5088,7 @@ async function restoreProgress(){
 async function act(status,outcome=null){
   if(saving||restoring||!WEEK[cur]) return toast("Please wait for progress to sync.");
   const row=WEEK[cur], snapshot=STATE;
-  if(row.action==="review" && !["To do","Deferred"].includes(status)) return;
+
   if(status==="Emailed" && row.has_email!=="yes") return;
   saving=true;
   try {
@@ -5106,7 +5136,7 @@ new MutationObserver(updateComposeButtons).observe(document.documentElement,{
 });
 function openCompose(provider){
   const row=WEEK[cur], buttons=$("composeProviders");
-  if(!buttons||buttons.hidden||row.action==="review"||row.has_email!=="yes"||row.do_not_solicit!=="no")return;
+  if(!buttons||buttons.hidden||row.has_email!=="yes"||row.do_not_solicit!=="no")return;
   const subject=$("subj").value.trim(), body=$("body").value.trim();
   if(!subject||!body||subject.length>255||body.length>4000)
     return toast("Check subject and body length or copy the draft manually.");
@@ -5136,11 +5166,19 @@ async function copyDraft(){
     toast("Copied. Mark emailed after sending.");
   }catch{toast("Copy unavailable. Select the text and copy manually.");}
 }
-function changeTone(){
+function shortenDraft(){
   const s=STATE[WEEK[cur].id];
-  if(s.draft&&!confirm("Replace the current draft with a different local template?"))return;
-  s.tone=s.tone==="warm"?"short":"warm";
-  delete s.draft;
+  const current=$("body").value, body=window.shortenCardDraft(current);
+  if(body===current) return toast("No further cuts found. Your draft is unchanged.");
+  s.beforeShorten={body:current,source:$("draftSource").textContent,shortened:body};
+  s.draft={subject:$("subj").value,body,source:"Shortened"};
+  work();
+}
+function undoShorten(){
+  const s=STATE[WEEK[cur].id], prior=s.beforeShorten;
+  if(!prior || ($("body").value!==prior.shortened && !confirm("Replace your latest edits with the draft before shortening?"))) return;
+  s.draft={subject:$("subj").value,body:prior.body,source:prior.source};
+  delete s.beforeShorten;
   work();
 }
 async function generateDraft(button){
@@ -5149,9 +5187,10 @@ async function generateDraft(button){
   button.disabled=true;
   button.textContent="Generating…";
   try{
-    const result=await window.requestCardDraft(row,s.bucket,s.tone,AbortSignal.timeout(15000));
+    const result=await window.requestCardDraft(row,s.bucket,s.tone,AbortSignal.timeout(33000));
     if(!button.isConnected||previous!==s.draft)return;
-    s.draft={subject:result.subject,body:result.body,source:result.generatedBy==="claude"?"Claude draft":"API template"};
+    delete s.beforeShorten;
+    s.draft={subject:result.subject,body:result.body,source:result.generatedBy==="claude"?"Claude draft":"Suggested draft"};
     work();
   }catch{toast("Draft service unavailable. Current draft kept.");}
   finally{button.disabled=false;button.textContent="Generate draft";}
@@ -5200,6 +5239,35 @@ function exportRE(){
 function bars(data,fmt){ const max=Math.max(...data.map(d=>d[1]),1), H=34, W=440;
   return `<svg viewBox="0 0 ${W} ${data.length*H+6}" width="100%" role="img">`+data.map((d,i)=>{ const bw=(W-225)*d[1]/max;
     return `<text x="0" y="${i*H+21}" font-size="13" fill="#444">${d[0]}</text><rect x="135" y="${i*H+6}" width="${Math.max(bw,2)}" height="22" rx="5" fill="${d[2]||'#1c2430'}"/><text x="${141+bw}" y="${i*H+21}" font-size="13" font-weight="700">${fmt?fmt(d[1]):d[1]}</text>`; }).join("")+`</svg>`; }
+let givingPeriod="brief";
+function showLeaders(period){
+  givingPeriod=period;
+  const [cons,gifts]=DATA;
+  const end=SINCE.to, year=Number(end.slice(0,4));
+  const start=period==="fy"?(year-(Number(end.slice(5,7))<7?1:0))+"-07-01":
+    period==="month"?end.slice(0,8)+"01":SINCE.from;
+  let inKind=0;
+  const totals=new Map(), donors=new Map(cons.map(c=>[c.constituent_id,c]));
+  for(const g of gifts){
+    if(g.gift_date<start || g.gift_date>end || !Number.isFinite(+g.amount)) continue;
+    if(+g.amount===0){ if(/^in-kind/i.test(g.gift_type)) inKind++; continue; }
+    const id=g.constituent_id, row=totals.get(id)||{id,cents:0,count:0,last:""};
+    row.cents+=Math.round(+g.amount*100);
+    row.count++;
+    if(g.gift_date>row.last) row.last=g.gift_date;
+    totals.set(id,row);
+  }
+  const ranked=[...totals.values()].filter(x=>x.cents>0).sort((a,b)=>b.cents-a.cents||a.id.localeCompare(b.id));
+  const dollars=cents=>"$"+(cents/100).toLocaleString("en-US",{minimumFractionDigits:cents%100?2:0,maximumFractionDigits:2});
+  $("periodSummary").textContent=fmtDate(start)+" – "+fmtDate(end)+" · "+ranked.length+" monetary donors · "+dollars(ranked.reduce((n,r)=>n+r.cents,0))+" total"+(inKind?" · "+inKind+" in-kind "+(inKind===1?"gift":"gifts")+" excluded":"");
+  $("leaderRows").innerHTML=ranked.slice(0,5).map(r=>{
+    const c=donors.get(r.id), p=person(r.id);
+    const channels=[p.email||(c?.has_email==="yes"?"Email on file":""),p.phone||(c?.has_phone==="yes"?"Phone on file":"")].filter(Boolean);
+    const contact=c?.do_not_solicit==="yes"?"Do not solicit":c?.do_not_solicit!=="no"?"Check preferences":channels.join(" · ")||"No contact listed";
+    return `<tr><td><strong>${escaped(p.name||"Name unavailable")}</strong><small>${escaped(r.id)}</small></td>
+      <td>${dollars(r.cents)}</td><td>${r.count}</td><td>${fmtDate(r.last)}</td><td>${escaped(contact)}</td></tr>`;
+  }).join("")||'<tr><td colspan="5">No gifts for this period.</td></tr>';
+}
 function dir(){
   const ks=Object.keys(BUCKETS);
   const stake=r=>r.bucket==="Card failed"?r.monthly*12:r.bucket==="Lapsed"?r.fy26Total:(r.gifts[0]||{amount:0}).amount;
@@ -5212,47 +5280,60 @@ function dir(){
       <div class="stat"><b>${WEEK.filter(r=>/^Card updated$/.test(STATE[r.id].outcome||"")).length} of ${SINCE.cards}</b><span>card updates reported</span></div>
       <div class="stat"><b>${WEEK.filter(r=>/give|Gave/.test(STATE[r.id].outcome||"")).length}</b><span>lapsed donors who said yes</span></div>
     </div>
+    <section class="tile leaders" aria-label="Top donors">
+      <header><h3>Top 5 donors</h3>
+        <select id="givingPeriod" aria-label="Giving period" onchange="showLeaders(this.value)">
+          <option value="brief">Briefing period</option><option value="month">Month to date</option><option value="fy">Fiscal year to date</option>
+        </select>
+      </header>
+      <p id="periodSummary" class="meta" aria-live="polite"></p>
+      <table aria-label="Top five donors by total giving"><thead><tr><th>Donor</th><th>Total given</th><th>Gifts</th><th>Latest gift</th><th>Contact</th></tr></thead><tbody id="leaderRows"></tbody></table>
+      <p class="meta">Based on monetary gifts from the full donor list. Use the donor ID in Raiser's Edge to check contact details and preferences.</p>
+    </section>
     <div class="charts">
       <div class="tile"><h3>This week's list by reason</h3><p class="meta">Who Alicia is reaching and why</p>${bars(ks.map(k=>[k,WEEK.filter(r=>r.bucket===k).length,BUCKETS[k][0]]))}</div>
       <div class="tile"><h3>Giving at stake by reason</h3><p class="meta">Last year's giving, a year of a monthly gift, or the latest gift</p>${bars(ks.map(k=>[k,WEEK.filter(r=>r.bucket===k).reduce((a,r)=>a+stake(r),0),BUCKETS[k][0]]),money)}</div>
       <div class="tile"><h3>Where the week stands</h3><p class="meta">Live from Alicia's work list</p>${bars(st)}</div>
       <div class="tile"><h3>Donors contacted per week (sample)</h3><p class="meta">Before the tool vs. with it</p>${bars([["Nov 16 (before)",6,"#c9c4bd"],["Nov 23 (before)",8,"#c9c4bd"],["Nov 30 (before)",7,"#c9c4bd"],["This week",contacted(),"#1e8449"]])}</div>
-    </div>`; }
+    </div>`;
+  $("givingPeriod").value=givingPeriod;
+  showLeaders(givingPeriod);
+}
 
 /* Load */
 let loading=false;
-async function build(c,g,l,a=[]){
+async function build(c,g,l,a=[],sample=false){
   if(loading || saving) return;
   loading=true;
-  if(c.some(r=>r.display_name)) LOADED=namesFrom(c);
+  if(c!==DATA?.[0]) LOADED=namesFrom(c,sample);
   c=stripNames(c); DATA=[c,g,l,a];
   $("ranking").textContent="Ranking donors...";
   const sections=document.querySelectorAll("section, nav");
   sections.forEach(el=>el.inert=true);
   try {
-    if(useJev()){ WEEK=rank(c,g,l); $("ranking").textContent="Jev ranking (saved results)"; }
+    if(useJev()){ WEEK=rank(c,g,l); $("ranking").textContent=""; }
     else {
     if(location.protocol==="file:") throw Error("Offline");
     const api=await import("/outreach-api.js");
-    const rows=await api.rank(api.rankingRequest(c,g,l,a),AbortSignal.timeout(8000));
+    const rows=await api.rank(api.rankingRequest(c,g,l,a),AbortSignal.timeout(12500));
     if(rows===null) throw Error("Missing recommendations");
     WEEK=rank(c,g,l,rows);
-    $("ranking").textContent="API ranking";
+    $("ranking").textContent="";
     }
   } catch {
     WEEK=rank(c,g,l);
-    $("ranking").textContent="Local ranking - API unavailable or invalid response";
+    $("ranking").textContent="Using backup priorities. Please check the list before contacting donors.";
   } finally {
     loading=false;
     sections.forEach(el=>el.inert=false);
   }
   cur=0; mode=preferredMode(); view("brief"); await restoreProgress();
 }
-async function setEngine(e){ if(e===ENGINE||loading||saving) return; ENGINE=e; await build(...DATA); }
-function useSample(){ JEV=embeddedJev(); build(parseCSV($("sample-constituents").textContent.trim()+"\n"), parseCSV($("sample-gifts").textContent.trim()+"\n"), parseCSV($("sample-contacts").textContent.trim()+"\n")); toast("Loaded the sample exports"); }
+
+function useSample(){ JEV=embeddedJev(); build(parseCSV($("sample-constituents").textContent.trim()+"\n"), parseCSV($("sample-gifts").textContent.trim()+"\n"), parseCSV($("sample-contacts").textContent.trim()+"\n"),[],true); toast("Loaded the sample exports"); }
 $("files").onchange = async e => { const fs=[...e.target.files], txt={}; let ranked=null;
   for(const f of fs){ const t=await f.text(), h=t.slice(0,300); if(f.name.toLowerCase().endsWith(".json")){ try{ const x=JSON.parse(t); if(Array.isArray(x)&&x[0]&&x[0].channel) ranked=toJev(x); }catch{} } else if(h.includes("appeal_name")) txt.a=t; else if(h.includes("gift_id")) txt.g=t; else if(h.includes("contact_type")) txt.l=t; else if(h.includes("monthly_status")) txt.c=t; }
-  if(ranked && !txt.c && !txt.g && !txt.l){ JEV=ranked; ENGINE="jev"; await build(...DATA); toast("Loaded Jev results"); e.target.value=""; return; }
+  if(ranked && !txt.c && !txt.g && !txt.l){ JEV=ranked; ENGINE="jev"; await build(...DATA); e.target.value=""; return; }
   if(!txt.c||!txt.g||!txt.l){ toast("Pick all three: donors, gifts and contact log"); return; }
   JEV=ranked;  // saved results belong to the exports they were made from
   await build(parseCSV(txt.c),parseCSV(txt.g),parseCSV(txt.l),txt.a?parseCSV(txt.a):[]); toast(`Rebuilt from your exports: ${WEEK.length} donors this week`); e.target.value=""; };
@@ -5262,7 +5343,7 @@ document.addEventListener("keydown",e=>{ if($("v-work").hidden||/INPUT|TEXTAREA/
   if(k==="e"&&mode==="email") copyDraft(); if(k==="c"){mode="call";work()} if(k==="s") act("Deferred","Next week"); });
 const dlg=$("dlg");
 JEV=embeddedJev();
-build(parseCSV($("sample-constituents").textContent.trim()+"\n"), parseCSV($("sample-gifts").textContent.trim()+"\n"), parseCSV($("sample-contacts").textContent.trim()+"\n"));
+build(parseCSV($("sample-constituents").textContent.trim()+"\n"), parseCSV($("sample-gifts").textContent.trim()+"\n"), parseCSV($("sample-contacts").textContent.trim()+"\n"),[],true);
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # This Week's 20
 
-**Team:** [team name]
+**Team:** Alicia's Little Elves
 **Problem:** Donors to call
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 **Live demo:** https://this-weeks-20.vercel.app (synthetic data only) · health check: [/api/health](https://this-weeks-20.vercel.app/api/health)
@@ -8,7 +8,7 @@
 | Live piece | What it does |
 |---|---|
 | **Jev** (TypeSafe) | Orders the week's 20 by how much a contact matters, from numbers only |
-| **Claude** | Writes each email draft from the reason, tone and three numbers, with `[Name]` left for Alicia |
+| **Claude** | Writes each email draft from the reason, tone and three numbers, with a name placeholder filled by the browser |
 | **Supabase** | Saves each card's status so progress survives refreshes and restarts |
 | **Vercel** | Hosts the page and the .NET API; keys stay server-side |
 
@@ -35,13 +35,13 @@ For private settings, right-click the API project in Visual Studio and choose **
 
 ## In one line
 
-Every Monday, the part-time Donor Relations Coordinator gets the 20 donors worth contacting this week, each with the reason, the evidence and a ready email draft, while donor names never reach the AI.
+On Tuesday, the part-time Donor Relations Coordinator gets the 20 donors worth contacting this week, each with the reason, the evidence and a ready email draft, while donor names never reach the AI.
 
 ## Who it's for
 
 **Alicia, the part-time Donor Relations Coordinator** (persona in [`docs/PERSONA.md`](docs/PERSONA.md)). Alicia works Tuesday to Thursday. They come back after four days away to lists that arrive in pieces from scheduled emails and hand-pulled Raiser's Edge queries, during the busiest giving season of the year. With this tool, Alicia opens one screen that says what changed, who to contact each day and why, and drafts the first message.
 
-Secondary user: the **Director of Development**, who gets a progress view.
+Secondary user: the **Director of Development**, who can review progress and the five largest donor totals for the briefing period, month or fiscal year to date. The latest imported gift sets the end date. Contact flags tell the director which channels are on file.
 
 ## What it does
 
@@ -53,6 +53,8 @@ It reads the Raiser's Edge exports staff already run (donors, gifts, contact log
 4. people who volunteer and give
 
 For each donor, Alicia sees the latest gifts and the last contacts side by side, chooses to email or call, logs the outcome in one click, and exports a log to key into Raiser's Edge.
+
+The built-in demo uses fictional names from the event. Importing a new donor list replaces the lookup. A payment conflict shows a warning and an editable, neutral draft. Alicia decides whether to follow up. **Make it shorter** uses phrase rules on the current draft in the browser and offers Undo. Already concise wording can stay unchanged.
 
 ## How to try it
 
