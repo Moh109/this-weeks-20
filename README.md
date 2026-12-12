@@ -4,6 +4,23 @@
 **Problem:** Donors to call
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
+## Visual Studio quick start
+
+Open [ThisWeeks20.sln](ThisWeeks20.sln) with the .NET 8 SDK and ASP.NET workload. Select **ThisWeeks20.Api** as the startup project and press F5. From a terminal, run the following at the repository root.
+
+    dotnet build ThisWeeks20.sln
+    dotnet run --project src/ThisWeeks20.Api
+
+Open [the local app](http://localhost:5186/). The build copies the original [app/index.html](app/index.html) unchanged. Edit that file and rebuild. The page still uses its original browser ranking and draft logic. No database or keys are required.
+
+- **Api** serves the page, GET /api/health and POST /api/rank.
+- **Abstractions** defines [the ranking contract](src/ThisWeeks20.Abstractions/Ranking.cs).
+- **Business** contains an offline example ranker for failed cards and lapsed giving. Replace its registration in Program.cs when the team ranker is ready.
+
+Use [the sample request](docs/integration/request.json) to exercise the endpoint independently of the page. [Integration notes](docs/integration/README.md) include a proposed Supabase schema. Use synthetic data only.
+
+For private settings, right-click the API project in Visual Studio and choose **Manage User Secrets**. Use server-side environment variables in hosted environments. Never place credentials in HTML, client JavaScript, launch profiles, tracked configuration or Git.
+
 ## In one line
 
 Every Monday, the part-time Donor Relations Coordinator gets the 20 donors worth contacting this week, each with the reason, the evidence and a ready email draft, while donor names never reach the AI.

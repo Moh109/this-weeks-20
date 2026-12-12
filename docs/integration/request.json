@@ -1,0 +1,253 @@
+{
+  "asOf": "2026-12-08",
+  "limit": 20,
+  "donors": [
+    {
+      "constituentId": "C106183",
+      "constituentType": "Household",
+      "hasEmail": true,
+      "hasPhone": true,
+      "doNotSolicit": false,
+      "assignedTo": "Donor Relations",
+      "monthlyStatus": "Card failed",
+      "monthlyAmount": 20.0,
+      "firstGiftDate": "2025-08-30",
+      "lastGiftDate": "2026-03-28",
+      "lastGiftAmount": 20.0,
+      "lifetimeGivingSince2024": 265.0,
+      "gaveFy26": true,
+      "gaveFy27SoFar": false,
+      "volunteerHoursLast12Mo": 0.0,
+      "gifts": [
+        {
+          "giftId": "G5504600",
+          "giftDate": "2025-08-30",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504602",
+          "giftDate": "2025-09-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504603",
+          "giftDate": "2025-10-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504618",
+          "giftDate": "2025-11-25",
+          "amount": 105.0,
+          "paymentMethod": "DAF grant",
+          "giftType": "One-time",
+          "appealCode": "WORKPLACE",
+          "appealName": "Workplace giving and donor-advised funds"
+        },
+        {
+          "giftId": "G5504606",
+          "giftDate": "2025-11-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504608",
+          "giftDate": "2025-12-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504609",
+          "giftDate": "2026-01-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504613",
+          "giftDate": "2026-02-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5504614",
+          "giftDate": "2026-03-28",
+          "amount": 20.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        }
+      ],
+      "contacts": []
+    },
+    {
+      "constituentId": "C106237",
+      "constituentType": "Individual",
+      "hasEmail": true,
+      "hasPhone": false,
+      "doNotSolicit": false,
+      "assignedTo": null,
+      "monthlyStatus": "Card failed",
+      "monthlyAmount": 25.0,
+      "firstGiftDate": "2025-11-08",
+      "lastGiftDate": "2026-12-08",
+      "lastGiftAmount": 25.0,
+      "lifetimeGivingSince2024": 350.0,
+      "gaveFy26": true,
+      "gaveFy27SoFar": true,
+      "volunteerHoursLast12Mo": 0.0,
+      "gifts": [
+        {
+          "giftId": "G5505506",
+          "giftDate": "2025-11-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505509",
+          "giftDate": "2025-12-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505510",
+          "giftDate": "2026-01-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505514",
+          "giftDate": "2026-02-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505517",
+          "giftDate": "2026-03-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505518",
+          "giftDate": "2026-04-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505522",
+          "giftDate": "2026-05-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505524",
+          "giftDate": "2026-06-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505528",
+          "giftDate": "2026-07-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505530",
+          "giftDate": "2026-08-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505533",
+          "giftDate": "2026-09-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505536",
+          "giftDate": "2026-10-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505537",
+          "giftDate": "2026-11-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        },
+        {
+          "giftId": "G5505538",
+          "giftDate": "2026-12-08",
+          "amount": 25.0,
+          "paymentMethod": "Recurring card",
+          "giftType": "Recurring",
+          "appealCode": "MONTHLY",
+          "appealName": "Monthly giving program"
+        }
+      ],
+      "contacts": []
+    }
+  ]
+}
