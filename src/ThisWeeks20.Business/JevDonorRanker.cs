@@ -45,7 +45,7 @@ public sealed class JevDonorRanker(IDonorRanker offline, HttpClient http, JevOpt
                 .OrderByDescending(x => x.s.Expected).ThenBy(x => x.i)
                 .Select(x => x.r with
                 {
-                    Evidence = [.. x.r.Evidence, $"Jev priority: {Levels[x.s.Level]} ({x.s.Confidence:P0} confidence)"]
+                    Evidence = [.. x.r.Evidence, $"Jev priority: {Levels[x.s.Level]} ({Math.Round(x.s.Confidence * 100)}% confidence)"]
                 });
             return Renumber(reviews.Concat(ordered), request.Limit);
         }
