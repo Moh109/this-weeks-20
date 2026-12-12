@@ -1,3 +1,4 @@
+using ThisWeeks20.Storage;
 using ThisWeeks20.Api;
 using System.Text.Json.Serialization;
 using ThisWeeks20.Business;
@@ -11,9 +12,12 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddDrafting();
 builder.Services.AddOutreach();
+builder.Services.AddSupabaseStorage(builder.Configuration); // replaces in-memory when ConnectionStrings:Supabase is set
 var app = builder.Build();
 app.MapDrafting();
+app.UseStorageErrors();
 app.MapOutreach();
+app.MapLists();
 var home = Path.Combine(AppContext.BaseDirectory, "app", "index.html");
 if (!File.Exists(home))
     throw new FileNotFoundException("Rebuild the API to copy app/index.html.", home);
