@@ -5,7 +5,7 @@ using ThisWeeks20.Business;
 using ThisWeeks20.Ranking;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddScoped<IDonorRanker, SampleDonorRanker>();
+var jevEnabled = builder.Services.AddRanking(builder.Configuration); // Jev when Jev:ApiKey is set, else offline
 // Reject unexpected fields such as display_name and zip.
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
@@ -28,7 +28,7 @@ app.MapGet("/outreach-api.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "outreach-api.js"), "text/javascript; charset=utf-8"));
 app.MapGet("/card-draft.js", () => Results.File(
     Path.Combine(AppContext.BaseDirectory, "app", "card-draft.js"), "text/javascript; charset=utf-8"));
-app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", ranking = jevEnabled ? "jev" : "offline" }));
 app.MapPost("/api/rank", async (RankingRequest request, IDonorRanker ranker, CancellationToken ct) =>
 {
     if (request.AsOf == default || request.Limit is < 1 or > 25 || request.Donors is null)
