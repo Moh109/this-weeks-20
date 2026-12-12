@@ -1,0 +1,21 @@
+day,constituent_id,bucket,action,reason,owner
+Tue,C106201,Card failed,"Email, then call to update card",$100/month gift stopped: card failed,Donor Relations
+Tue,C106234,Card failed,"Email, then call to update card",$100/month gift stopped: card failed,Donor Relations
+Tue,C106165,Card failed,"Email, then call to update card",$50/month gift stopped: card failed,Donor Relations
+Tue,C106237,Card failed,"Email, then call to update card",$25/month gift stopped: card failed,Donor Relations
+Tue,C106186,Card failed,"Email, then call to update card",$25/month gift stopped: card failed,Donor Relations
+Tue,C107549,Not thanked,Thank-you call or card,"Gave $750 on Dec 02, not thanked yet",Donor Relations
+Tue,C104311,Not thanked,Thank-you call or card,"Gave $705 on Dec 04, not thanked yet",Donor Relations
+Wed,C106405,Not thanked,Thank-you call or card,"Gave $700 on Nov 30, not thanked yet",Development Director
+Wed,C104285,Not thanked,Thank-you call or card,"Gave $465 on Dec 07, not thanked yet",Donor Relations
+Wed,C106311,Not thanked,Thank-you call or card,"Gave $355 on Dec 05, not thanked yet",Donor Relations
+Wed,C107456,Lapsed,Call,"Gave $14,815 last year, usually by Sep 11, nothing yet this year",Development Director
+Wed,C106489,Lapsed,Call,"Gave $9,980 last year, usually by Jul 23, nothing yet this year",Development Director
+Wed,C107338,Lapsed,Call,"Gave $3,455 last year, usually by Aug 13, nothing yet this year",Donor Relations
+Wed,C106370,Lapsed,Call,"Gave $1,540 last year, usually by Nov 26, nothing yet this year",Donor Relations
+Thu,C105256,Lapsed,Call,"Gave $1,525 last year, usually by Nov 23, nothing yet this year",Donor Relations
+Thu,C105937,New donor,Welcome email or call,"First gift $210 on Dec 06, no welcome yet",Donor Relations
+Thu,C105902,New donor,Welcome email or call,"First gift $170 on Nov 24, no welcome yet",Donor Relations
+Thu,C106018,New donor,Welcome email or call,"First gift $160 on Oct 21, no welcome yet",Donor Relations
+Thu,C107606,Volunteer + donor,Invite to a tour,60 volunteer hours and gave this year,Donor Relations
+Thu,C107578,Volunteer + donor,Invite to a tour,60 volunteer hours and gave this year,Donor Relations
