@@ -106,6 +106,7 @@
   <button class="tabb" id="tb-dir" onclick="view('dir')">Director</button>
   <span class="sp"></span>
   <span class="priv" title="Names and ZIPs are removed the moment files load">🔒 IDs only · 0 names sent to AI</span>
+  <button class="btn sm" onclick="exportWeek()">Download weekly list</button>
   <button class="btn sm" onclick="exportRE()">Raiser's Edge log</button>
   <button class="btn sm" onclick="showHandoff()">Thursday handoff</button>
 </nav>
@@ -4782,7 +4783,9 @@ function rank(cons, gifts, contacts, rows=null){
       if(!c || !bucket || rec.rank!==out.length+1 || typeof rec.reason!=="string" ||
          !["email","call","review"].includes(rec.action)) throw Error("Invalid recommendation");
       eligible.delete(id);
-      out.push({id,c,bucket,reason:rec.reason,owner:c.assigned_to||"Donor Relations",
+      out.push({id,c,bucket,reason:rec.reason,
+        evidence:Array.isArray(rec.evidence)?rec.evidence.filter(x=>typeof x==="string"):[],
+        owner:c.assigned_to||"Donor Relations",
         action:rec.reasonCode==="verify_payment"?"review":rec.action});
     }
   }
@@ -4794,6 +4797,11 @@ function rank(cons, gifts, contacts, rows=null){
       r.action="review";
       r.reason="Verify first. A recent recurring gift overlaps the failed-card flag. Check Raiser’s Edge before outreach.";
     }
+    const facts=[];
+    if(r.bucket==="Lapsed") facts.push(money(r.fy26Total)+" given in FY26");
+    if(r.bucket==="Card failed" && +r.c.monthly_amount>0) facts.push(money(r.c.monthly_amount)+" monthly gift");
+    if(r.gifts.length) facts.push("Latest gift "+money(r.gifts[0].amount)+" on "+fmtDate(r.gifts[0].date));
+    r.facts=[...new Set([...facts,...(r.evidence||[])])].join(" · ");
     r.type=r.c.constituent_type; r.lifetime=+r.c.lifetime_giving_since_2024; r.has_email=r.c.has_email; r.has_phone=r.c.has_phone; r.monthly=+r.c.monthly_amount||0; r.do_not_solicit=r.c.do_not_solicit; r.asOf=latest; r.firstGiftDate=r.c.first_gift_date; delete r.c; });
   const from = new Date(D(latest).getTime()-4*864e5).toISOString().slice(0,10);
   const recentGifts = gifts.filter(g=>g.gift_date>=from);
@@ -4884,7 +4892,9 @@ function work(){
   $("main").innerHTML = `
    <div class="card">
     <div class="top"><h2 class="mono">${r.id}</h2>${pill(b)}<span class="meta">${r.day} · ${cur+1} of ${WEEK.length} · owner ${r.owner}</span></div>
-    <div class="why">${escaped(r.reason)}</div>
+    <div class="why">${escaped(r.reason)}
+      ${r.facts?('<div class="meta" style="margin-top:5px">'+escaped(r.facts)+'</div>'):""}
+    </div>
     <div class="meta">${r.type} · ${money(r.lifetime)} given since 2024 · email on file: ${r.has_email} · phone: ${r.has_phone} · look up ${r.id} in Raiser's Edge for the name</div>
     <div class="cols">
       <div class="tl"><h4>Latest gifts</h4>${tl(r.gifts,g=>`<div class="ev" style="border-color:#1e8449"><b>${money(g.amount)} · ${fmtDate(g.date)}</b>${g.method} · ${g.appeal}</div>`)}</div>
@@ -5095,12 +5105,40 @@ function showHandoff(){
   const cb=WEEK.filter(r=>/voicemail|No answer|online|think/i.test(STATE[r.id].outcome||"")||STATE[r.id].status==="Emailed").map(r=>`${r.id} (${STATE[r.id].outcome})`);
   const t=`Thursday handoff: week of ${short(SINCE.to)}\n\nCalls or confirmed emails: ${contacted()} of ${WEEK.length}\nCalled: ${by("Called").join(", ")||"none"}\nEmailed: ${by("Emailed").join(", ")||"none"}\nCall back next week: ${cb.join(", ")||"none"}\nNot this week: ${by("Deferred").join(", ")||"none"}\nNot started: ${by("To do").join(", ")||"none"}\n\nReminder: key these contacts into Raiser's Edge (use the "Raiser's Edge log" export).`;
   $("dlgT").textContent="Thursday handoff"; $("dlgB").innerHTML=`<pre>${t}</pre>`; $("dlgCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(t);toast("Handoff copied")}; dlg.showModal(); }
+function downloadCSV(name,rows){
+  const quote=value=>{
+    let text=String(value??"");
+    if(/^\s*[=+@-]/.test(text)) text="'"+text;
+    return '"'+text.replace(/"/g,'""')+'"';
+  };
+  const csv=rows.map(row=>row.map(quote).join(",")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function exportWeek(){
+  if(loading||restoring||saving) return toast("Wait for the current list to finish syncing.");
+  if(!WEEK.length) return toast("No recommendations to download.");
+  const rows=[["priority","day","constituent_id","category","recommended_action","reason","evidence",
+    "last_gift_date","last_gift_amount","last_contact_date","owner","status","outcome"]];
+  WEEK.forEach((r,i)=>{
+    const s=STATE[r.id];
+    const action=r.action==="review"?"Review before outreach":
+      r.has_email!=="yes"?"Call":r.has_phone!=="yes"?"Email":
+      r.action==="email"?"Email":r.action==="call"?"Call":r.action;
+    rows.push([i+1,r.day,r.id,s.bucket,action,r.reason,r.facts,r.gifts[0]?.date,
+      r.gifts[0]?.amount,r.contacts[0]?.date,r.owner,s.status,s.outcome]);
+  });
+  downloadCSV("weekly_list_"+SINCE.to+".csv",rows);
+  toast("Downloaded "+WEEK.length+" recommendations");
+}
 function exportRE(){
   const rows=[["constituent_id","contact_date","contact_type","outcome","staff_role","reason"]];
   WEEK.filter(r=>["Emailed","Called"].includes(STATE[r.id].status)).forEach(r=>STATE[r.id].log.forEach(l=>rows.push([r.id,l.date,l.what.startsWith("Called")?"Phone call":l.what.startsWith("Emailed")?"Email":"Deferred",STATE[r.id].outcome,"Donor Relations",r.reason])));
   if(rows.length===1){ toast("Nothing to log yet. Act on a donor first"); return; }
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}));
-  a.download="raisers_edge_contact_log.csv"; a.click(); toast(`Downloaded ${rows.length-1} contacts to key into Raiser's Edge`); }
+  downloadCSV("raisers_edge_contact_log.csv",rows); toast(`Downloaded ${rows.length-1} contacts to key into Raiser's Edge`); }
 
 /* Director view */
 function bars(data,fmt){ const max=Math.max(...data.map(d=>d[1]),1), H=34, W=440;
@@ -5131,7 +5169,7 @@ async function build(c,g,l,a=[]){
   if(loading || saving) return;
   loading=true;
   $("ranking").textContent="Ranking donors...";
-  const sections=document.querySelectorAll("section, [id^='tb-']");
+  const sections=document.querySelectorAll("section, nav");
   sections.forEach(el=>el.inert=true);
   try {
     if(location.protocol==="file:") throw Error("Offline");

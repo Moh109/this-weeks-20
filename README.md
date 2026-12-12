@@ -8,14 +8,14 @@
 
 [Team agent briefs and API smoke tests](plans/agents/README.md) · [Vercel handoff](plans/vercel.md)
 
-POST /api/drafts accepts [approved signals](docs/integration/draft.json) and returns an editable offline template. The [optional browser client](app/outreach-api.js) is ready for integration. The page does not call it yet.
+POST /api/drafts accepts [approved signals](docs/integration/draft.json) and returns an editable offline template. The hosted [browser client](app/outreach-api.js) posts donor profiles to /api/rank and registers the returned list before loading saved progress.
 
 Open [ThisWeeks20.sln](ThisWeeks20.sln) with the .NET 8 SDK and ASP.NET workload. Select **ThisWeeks20.Api** as the startup project and press F5. From a terminal, run the following at the repository root.
 
     dotnet build ThisWeeks20.sln
     dotnet run --project src/ThisWeeks20.Api
 
-Open [the local app](http://localhost:5186/). The build copies the original [app/index.html](app/index.html) unchanged. Edit that file and rebuild. The page ranks in the browser. Generate draft calls the hosted API when available. No database or keys are required.
+Open [the local app](http://localhost:5186/). The build copies the original [app/index.html](app/index.html) unchanged. Edit that file and rebuild. The hosted page uses API ranking with a labeled local fallback. Generate draft calls the hosted API when available. No database or keys are required.
 
 - **Api** serves the page, GET /api/health and POST /api/rank.
 - **Abstractions** defines [the ranking contract](src/ThisWeeks20.Abstractions/Ranking.cs).
@@ -37,7 +37,7 @@ Secondary user: the **Director of Development**, who gets a progress view.
 
 ## What it does
 
-It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), removes names and ZIPs as soon as they load, and ranks this week's 20 contacts. In order:
+It reads the Raiser's Edge exports staff already run (donors, gifts, contact log), removes names and ZIPs as soon as they load, and ranks up to 20 contacts. The sample API handles payment reviews, failed cards and lapsed donors. The offline fallback covers four groups in order:
 
 1. failed monthly cards
 2. lapsed donors (gave last year, not yet this year)
@@ -48,10 +48,10 @@ For each donor, Alicia sees the latest gifts and the last contacts side by side,
 
 ## How to try it
 
-1. Download this repo and open `app/index.html` in Chrome, Edge or Safari. It works offline and nothing is uploaded.
+1. Open [the hosted app](https://this-weeks-20.vercel.app/) with synthetic data only. Check for **API ranking** and **Weekly list connected**. For offline use, open `app/index.html` directly. Offline ranking uses different rules and progress lasts until reload.
 2. Click **Start Tuesday**. Email or call each donor and pick an outcome.
-3. Try **What goes into a draft?**, **Raiser's Edge log**, **Thursday handoff** and the **Director** tab.
-4. To rebuild from other exports: **Load new exports**, then pick the donors, gifts and contact-log CSVs.
+3. Use **Download weekly list** for every ranked ID, reason, evidence and current status. For completed outreach only, use **Raiser's Edge log**. Also try **Thursday handoff** and the **Director** tab.
+4. To rebuild from other exports: **Load new exports**, then pick the donors, gifts and contact-log CSVs. You can include the appeals CSV too.
 
 Earlier command-line prototype with different ranking rules:
 
@@ -65,7 +65,7 @@ It writes `donors/output/weekly_list.csv`.
 
 **Works today:**
 
-- Ranking the 20 donors from the exports, in the browser without a thank-you queue
+- Ranking the sample exports through the API or offline in the browser
 - Names and ZIPs removed on load; the output is checked so no name column can leak
 - Tuesday briefing, a work list split by day, one-click outcomes, a Thursday handoff, and a Raiser's Edge contact-log CSV export
 - Director tab with live counts from Alicia's clicks
