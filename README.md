@@ -3,6 +3,14 @@
 **Team:** [team name]
 **Problem:** Donors to call
 **Built at:** Houston Claude Code Impact Lab, December 12, 2026
+**Live demo:** https://this-weeks-20.vercel.app (synthetic data only) · health check: [/api/health](https://this-weeks-20.vercel.app/api/health)
+
+| Live piece | What it does |
+|---|---|
+| **Jev** (TypeSafe) | Orders the week's 20 by how much a contact matters, from numbers only |
+| **Claude** | Writes each email draft from the reason, tone and three numbers, with `[Name]` left for Alicia |
+| **Supabase** | Saves each card's status so progress survives refreshes and restarts |
+| **Vercel** | Hosts the page and the .NET API; keys stay server-side |
 
 ## Visual Studio quick start
 
@@ -73,7 +81,8 @@ It writes `donors/output/weekly_list.csv`.
 
 **Faked or stubbed for the demo:**
 
-- The local fallback and default API use templates. The draft badge identifies the source. Alicia sends separately and confirms the email manually.
+- All donor data is the event's invented sample. Nothing connects to Raiser's Edge; Alicia sends from her own mail app and marks the email sent herself.
+- If Claude or Jev is unavailable, the page falls back to template drafts and the rule-based order, and says so on screen.
 - "Past weeks" on the Director chart are invented.
 - The hosted demo registers the weekly list via POST /api/lists and restores the latest status for each card. The same export date and ranked IDs share a list across browsers. [Supabase](db/README.md) keeps progress across restarts when configured. In-memory fallback resets on restart. Use synthetic data only. Offline progress and draft edits last until reload.
 
@@ -85,7 +94,7 @@ The hosted page uses GET /api/lists/{listId}/statuses and PATCH /api/lists/{list
 
 Drafts work the same way: the server drafts with Claude when `Anthropic:ApiKey` is set (Manage User Secrets locally, `Anthropic__ApiKey` on Vercel), and GET /api/health reports `drafting: "claude"` or `"template"`. Hosted, paid drafting also needs `Drafting__EnableClaude=true`; only set it where /api/drafts is behind access controls. Claude receives only the reason, tone and three numeric signals. A draft that breaks a rule (120 words, `[Name]`, signed Alicia, no payment-detail requests, no invented numbers), a timeout or a provider error returns the template, and `generatedBy` says which one you got. Checks: `dotnet run --project tests/ThisWeeks20.Drafting.Check` (add `-- --live` with `Anthropic__ApiKey` set for one paid call).
 
-Hosted, the server ranks with Jev when `Jev__ApiKey` is set. Opened as a file, the page uses saved Jev results instead; the Briefing tab switches between the two. For a TypeSafe key, also set `Jev__BaseUrl=https://api.typesafe.ai/v1/systemone` and `Jev__Model=jev-latest` (the defaults point at OpenRouter).
+Hosted, the server ranks with Jev when `Jev__ApiKey` is set (defaults: TypeSafe's `https://api.typesafe.ai/v1/systemone`, model `jev-latest`; override with `Jev__BaseUrl` / `Jev__Model`). The rule-based ranker decides **who** is on the week's list, so the list and its saved progress stay the same on every load; Jev only decides the **order**, using derived numbers and categories (no names, ZIPs, free text or gift IDs). If Jev errors or takes over 8 seconds, the rule-based order is used. Opened as a file, the page uses saved Jev results instead; the Briefing tab switches between the two. Checks: `dotnet run --project tests/ThisWeeks20.Ranking.Check` (fake Jev server, no key needed).
 
 To refresh after new exports:
 
@@ -107,11 +116,15 @@ Do not share or commit `app/pii.local.js` or the export zip.
 
 ## What we'd build next
 
-1. **A top-donors view for the CEO** (IDs plus totals, with names shown only locally).
-2. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alicia's own past emails.
+1. **Server-side import:** upload the four CSVs once, keep them in Supabase with an allowlist (names and ZIPs dropped), and serve `/api/imports`, `/api/recommendations` and a confirmed-events dashboard.
+2. **Sign-in before paid features:** put staff login in front of `/api/drafts` and the site, then keep Claude and Jev on.
+3. **A top-donors view for the CEO** (IDs plus totals, with names shown only locally).
+4. Learn from outcomes: logged calls re-rank next week's list. Drafts get tuned to Alicia's own past emails.
 
 ## Team
 
-- Muhammad (MOH) Shaikh: builder
-- [Name], [what you did]
-- [Name], [what you did]
+- Muhammad (MOH) Shaikh: storage and hosting (Supabase, Vercel), Jev integration
+- Philip Ochu: worklist page and browser integration
+- Joe O'Bryant: Jev ranking
+- Ali: Claude email drafting
+- Tan: demo video and acceptance checks
