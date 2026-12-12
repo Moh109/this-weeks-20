@@ -5348,12 +5348,22 @@ async function build(c,g,l,a=[],sample=false){
 }
 
 function useSample(){ JEV=embeddedJev(); build(parseCSV($("sample-constituents").textContent.trim()+"\n"), parseCSV($("sample-gifts").textContent.trim()+"\n"), parseCSV($("sample-contacts").textContent.trim()+"\n"),[],true); toast("Loaded the sample exports"); }
-$("files").onchange = async e => { const fs=[...e.target.files], txt={}; let ranked=null;
-  for(const f of fs){ const t=await f.text(), h=t.slice(0,300); if(f.name.toLowerCase().endsWith(".json")){ try{ const x=JSON.parse(t); if(Array.isArray(x)&&x[0]&&x[0].channel) ranked=toJev(x); }catch{} } else if(h.includes("appeal_name")) txt.a=t; else if(h.includes("gift_id")) txt.g=t; else if(h.includes("contact_type")) txt.l=t; else if(h.includes("monthly_status")) txt.c=t; }
-  if(ranked && !txt.c && !txt.g && !txt.l){ JEV=ranked; ENGINE="jev"; await build(...DATA); e.target.value=""; return; }
-  if(!txt.c||!txt.g||!txt.l){ toast("Pick all three: donors, gifts and contact log"); return; }
+// Exports can be picked all at once or one at a time: earlier picks are kept until the set is complete.
+let PENDING={};
+const EXPORT_NAMES={c:"donors",g:"gifts",l:"contact log",a:"appeals (optional)"};
+$("files").onchange = async e => { const fs=[...e.target.files]; let ranked=null, unknown=[];
+  for(const f of fs){ const t=await f.text(), h=t.slice(0,300); if(f.name.toLowerCase().endsWith(".json")){ try{ const x=JSON.parse(t); if(Array.isArray(x)&&x[0]&&x[0].channel) ranked=toJev(x); else unknown.push(f.name); }catch{ unknown.push(f.name); } } else if(h.includes("appeal_name")) PENDING.a=t; else if(h.includes("gift_id")) PENDING.g=t; else if(h.includes("contact_type")) PENDING.l=t; else if(h.includes("monthly_status")) PENDING.c=t; else unknown.push(f.name); }
+  e.target.value="";
+  if(ranked && !PENDING.c && !PENDING.g && !PENDING.l){ JEV=ranked; ENGINE="jev"; await build(...DATA); return; }
+  const missing=["c","g","l"].filter(k=>!PENDING[k]);
+  if(missing.length){
+    const have=Object.keys(PENDING).map(k=>EXPORT_NAMES[k]);
+    toast((unknown.length?`Not an export: ${unknown.join(", ")}. `:"")+(have.length?`Got ${have.join(", ")}. `:"")+`Still need: ${missing.map(k=>EXPORT_NAMES[k]).join(", ")}. Click Load new exports again.`);
+    return;
+  }
+  const t=PENDING; PENDING={};
   JEV=ranked;  // saved results belong to the exports they were made from
-  await build(parseCSV(txt.c),parseCSV(txt.g),parseCSV(txt.l),txt.a?parseCSV(txt.a):[]); toast(`Rebuilt from your exports: ${WEEK.length} donors this week`); e.target.value=""; };
+  await build(parseCSV(t.c),parseCSV(t.g),parseCSV(t.l),t.a?parseCSV(t.a):[]); toast(`Rebuilt from your exports: ${WEEK.length} donors this week`); };
 document.addEventListener("keydown",e=>{ if($("v-work").hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if(loading || !WEEK.length || dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const k=e.key.toLowerCase(); if(k==="j"||e.key==="ArrowDown") move(1); if(k==="k"||e.key==="ArrowUp") move(-1);
