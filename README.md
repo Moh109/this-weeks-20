@@ -71,6 +71,15 @@ python donors/weekly_list.py sample-data
 
 It writes `donors/output/weekly_list.csv`.
 
+### Jev API key
+
+Upcoming features call the Jev AI API (https://jevai.net). To set your key:
+
+1. Copy `.env.example` to `.env` in the repo root: `cp .env.example .env`
+2. Open `.env` and paste your key after `JEV_API_KEY=`
+
+`.env` is in `.gitignore`, so your key stays on your machine. Never commit it or paste it into chats or issues.
+
 ## What's real and what's faked
 
 **Works today:**
